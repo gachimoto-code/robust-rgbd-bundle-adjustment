@@ -156,6 +156,12 @@ python examples/synthetic_posegraph.py
 
 Requires NumPy, SciPy and Pillow only.
 
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE). This covers the
+code in this repository only; third-party model weights and
+datasets are not included and remain under their own licences.
+
 ## Citation
 
 Satoshi Fujimoto, *Avoiding Optimization Stagnation in Robust RGB-D

@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the preprint."
 title: "Robust RGB-D Bundle Adjustment"
+license: Apache-2.0
 authors:
   - family-names: Fujimoto
     given-names: Satoshi
