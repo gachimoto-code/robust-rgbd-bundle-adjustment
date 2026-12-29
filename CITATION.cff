@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the preprint."
+title: "Robust RGB-D Bundle Adjustment"
+authors:
+  - family-names: Fujimoto
+    given-names: Satoshi
+    orcid: "https://orcid.org/0000-0002-8366-7198"
+    affiliation: "Knowledge Communication Co., Ltd."
+preferred-citation:
+  type: article
+  title: "Avoiding Optimization Stagnation in Robust RGB-D Bundle Adjustment: No-Curvature Huber with TRF-LSMR"
+  authors:
+    - family-names: Fujimoto
+      given-names: Satoshi
+      orcid: "https://orcid.org/0000-0002-8366-7198"
+      affiliation: "Knowledge Communication Co., Ltd."
+  doi: "10.5281/zenodo.25417351"
+  year: 2026

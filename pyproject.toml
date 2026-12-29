@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robust-rgbd-bundle-adjustment"
+version = "0.1.0"
+description = "Avoiding optimization stagnation in robust RGB-D bundle adjustment: no-curvature Huber with TRF-LSMR"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy"]
+authors = [{ name = "Satoshi Fujimoto" }]
+
+[tool.setuptools.packages.find]
+where = ["src"]

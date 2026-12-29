@@ -1,0 +1,108 @@
+# Robust RGB-D Bundle Adjustment
+
+**Avoiding optimization stagnation in robust RGB-D bundle adjustment:
+no-curvature Huber with TRF–LSMR.**
+
+Curvature correction on, optimization stalls; curvature correction
+off, the stall disappears and trajectory accuracy improves overall.
+
+## What this is
+
+SciPy's `least_squares(loss="huber")` applies the Triggs curvature
+correction: it passes the loss second derivative `rho''` into the
+robust-loss transform. For Huber, the curvature factor
+`q = rho' + 2 z rho''` is identically zero in the linear region, so
+the transform divides by a floor-clamped `sqrt(q)` and inflates the
+transformed residual to order `c / sqrt(eps)`. With the iterative
+LSMR trust-region solver, the relative stopping test can then be
+satisfied before any useful iteration — optimization stagnates far
+from the optimum, even though the loss itself is fine (an exact
+linear solver reaches the optimum with the same native loss).
+
+This package provides:
+
+- `huber_no_curvature` — a drop-in SciPy loss callable returning the
+  same `rho` and `rho'` as SciPy's Huber (objective and gradient
+  unchanged) with `rho'' = 0`. This is the first-derivative,
+  IRLS-style weighting that g2o/GTSAM-style backends use, expressed
+  for a generic TRF–LSMR solver. Ceres likewise omits the curvature
+  correction where `rho'' <= 0`, noting in its source that applying
+  it "slows down the convergence of the algorithm significantly".
+- `RGBDBundleAdjustment` — RGB-D bundle adjustment (reprojection +
+  depth residuals, exact Jacobian, first pose fixed) solved with
+  SciPy TRF–LSMR, with native Huber or no-curvature Huber.
+- `stagnation_diagnostic` — clamped-residual count, transformed
+  residual inflation, and `D / atol`; values `<= 1` predict LSMR
+  early termination before iterating.
+- `examples/synthetic_posegraph.py` — a minimal 1-D pose-graph
+  reproduction (200 poses, Huber `c = 2`, budget 130) comparing
+  native TRF–LSMR, no-curvature TRF–LSMR, exact-solver, dogbox,
+  tightened LSMR tolerances, soft-L1, and an independent IRLS
+  implementation. Raw output of the paper run is in `results/`.
+
+## Results (paper)
+
+On 45 RGB-D sequences (TUM RGB-D, Bonn RGB-D Dynamic, ICL-NUIM),
+with all other conditions identical and only the curvature
+correction toggled, turning it off lowered geometric-mean ATE by
+**35.8%** on 34 sequences (0.0559 m → 0.0359 m) and by **15.6%** on
+11 further sequences (0.3289 m → 0.2776 m), and closed at least 70%
+of the log objective gap on all 45 sequences for both loss
+configurations studied. A single linear-region residual is enough
+to trigger the stall in the synthetic problem; outliers are not
+required.
+
+## Usage
+
+```python
+from scipy.optimize import least_squares
+from robust_rgbd_ba import huber_no_curvature
+
+result = least_squares(
+    residuals, x0, jac=jacobian,
+    method="trf", tr_solver="lsmr",
+    loss=huber_no_curvature, f_scale=2.0,
+)
+```
+
+```python
+from robust_rgbd_ba import RGBDBundleAdjustment
+
+ba = RGBDBundleAdjustment(
+    fx=..., fy=..., cx=..., cy=...,
+    obs_pose=...,      # (N,) pose index per observation
+    obs_landmark=...,  # (N,) landmark index per observation
+    obs_uv=...,        # (N, 2) observed pixels
+    obs_depth=...,     # (N,) observed depth [m], 0 = absent
+)
+poses, landmarks, result = ba.solve(poses_init, landmarks_init,
+                                    loss="no_curvature")  # or "huber"
+```
+
+## Scope
+
+This repository contains the bundle-adjustment core and the
+synthetic reproduction. It does **not** contain the feature
+detection/matching frontend or correspondence caches used to build
+the paper's BA problems, and it contains no third-party model
+weights. Supply your own correspondences as observation arrays.
+
+## Install / test
+
+```bash
+pip install -e .
+python -m pytest tests/
+python examples/synthetic_posegraph.py
+```
+
+Requires NumPy and SciPy only.
+
+## Citation
+
+Satoshi Fujimoto, *Avoiding Optimization Stagnation in Robust RGB-D
+Bundle Adjustment: No-Curvature Huber with TRF–LSMR*, preprint,
+Zenodo. Concept DOI:
+[10.5281/zenodo.25417351](https://doi.org/10.5281/zenodo.25417351)
+(Version 2.0, 29 December 2026:
+[10.5281/zenodo.25733812](https://doi.org/10.5281/zenodo.25733812)).
+See `CITATION.cff`.
