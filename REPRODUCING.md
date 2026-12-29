@@ -27,8 +27,10 @@ correspondence caches generated from them**. Instead it contains:
   (window 15, step 5, separated Huber 8 px / 2), global BA
   (≤ 4000 tracks, budget `max_nfev=130`, losses A/B ×
   native / no-curvature / IRLS), ATE, recovery scores, aggregation;
-- the 45-sequence registry (`paper_series.PAPER45`: 34 + 11, with
-  the intrinsics recorded in the original configs);
+- sequence registries (`paper_series`): `PAPER45` (34 + 11, with
+  the intrinsics recorded in the original configs), and the
+  all-sequence sets `TUM_ALL` (47), `BONN_ALL` (26) and `ICL_ALL`
+  (8), 81 in total (`ALL_SERIES`);
 - a track-cache format (`.npz`: `obs` = [track, kf, u, v, z],
   `stats` JSON) so you can cache your own generated tracks
   locally. **Do not redistribute such caches** — they are
@@ -79,14 +81,21 @@ running them, check for yourself:
 
 3. **Datasets** — download from the official distributions and
    lay out sequence directories under one root, using the
-   directory names in `paper_series.PAPER45`:
+   directory names in the registry (`--list` prints them):
    TUM RGB-D (cvg.cit.tum.de), Bonn RGB-D Dynamic
-   (ipb.uni-bonn.de), ICL-NUIM, ETH3D SLAM (eth3d.net; keep each
+   (ipb.uni-bonn.de), ICL-NUIM (doc.ic.ac.uk; TUM-format PNGs,
+   living room `living_room_traj<N>_frei_png`, office
+   `traj<N>_frei_png`), ETH3D SLAM (eth3d.net; keep each
    sequence's `calibration.txt`), OpenLORIS-Scene. Each sequence
    is TUM format (`rgb.txt`, `depth.txt`, `groundtruth.txt`,
-   `rgb/`, `depth/`; depth scale 5000). Bonn ground truth is
-   corrected with the dataset's published transform
-   (`bonn_gt_transform`, on for Bonn entries in the registry).
+   `rgb/`, `depth/`; depth scale 5000 for TUM/Bonn/ICL-NUIM).
+   Bonn ground truth is corrected with the dataset's published
+   transform (`bonn_gt_transform`, on for Bonn entries).
+   ICL-NUIM intrinsics use the official `fy = -480.0`. The
+   official `bonn_static` archive lacks 906 depth files; the
+   loader treats those frames as absent depth and keeps the
+   sequence in the denominator. TUM validation sequences have no
+   public ground truth and are not in `TUM_ALL`.
 
 4. **Run**:
 
@@ -98,13 +107,21 @@ running them, check for yourself:
        --out results-paper.csv
    ```
 
-   `--only fr1desk,desk_3` runs a subset. Progress is printed as
+   `--only fr1desk,desk_3` runs a subset. `--set` selects the
+   denominator: `paper45` (default), `tum` (47), `bonn` (26),
+   `icl` (8) or `all` (81); `--set all --list` prints the
+   registry without needing data or weights, and `--only` accepts
+   all-series names (e.g. `fr1_desk,bonn_static,icl_of_kt3`) as
+   well as paper45 short names. Progress is printed as
    done/total with elapsed time and an ETA from measured
    throughput. Output: per-series × condition CSV (ATE, objective
    A/B, nfev, status, optimality) plus
    `results-paper.csv.summary.json` with per-group geometric-mean
    ATE, native→no-curvature change (%), and objective-recovery
-   ≥ 0.7 counts.
+   ≥ 0.7 counts. For `--set all` the summary carries the
+   per-dataset groups (`tum47`, `bonn26`, `icl8`), an overall
+   `all81` group, and a `_set` record of the selected/completed
+   denominator.
 
 ## Expected agreement and known deviations
 
@@ -120,9 +137,10 @@ running them, check for yourself:
   initialisation, budget) is preserved.
 - `icl_lr_kt2` intrinsics keep `fy = -480.0` exactly as recorded
   in the original config.
-- This is the 45-sequence denominator of the paper. Any later
-  all-sequence re-measurement is a different denominator; do not
-  mix the two.
+- Denominators: `paper45` is the paper's 45 sequences;
+  `tum`/`bonn`/`icl`/`all` are 47/26/8/81 ground-truth sequences
+  of the three datasets. They are different denominators; do not
+  mix them when reporting.
 
 ## Verification status
 

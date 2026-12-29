@@ -31,7 +31,8 @@ INTRINSICS_PRESETS = {
     # Bonn RGB-D Dynamic
     "bonn": dict(fx=542.822841, fy=542.57687, cx=315.59352, cy=237.756098),
     # ICL-NUIM (synthetic, 640x480)
-    "icl-nuim": dict(fx=481.2, fy=480.0, cx=319.5, cy=239.5),
+    # Official ICL-NUIM K has fy < 0; projections need the sign.
+    "icl-nuim": dict(fx=481.2, fy=-480.0, cx=319.5, cy=239.5),
 }
 
 
@@ -174,8 +175,15 @@ class RGBDDataset:
         gray = np.asarray(
             Image.open(self.directory / rgb_path).convert("L"),
             dtype=np.float64)
-        depth = np.asarray(Image.open(self.directory / depth_path),
-                           dtype=np.float64) / self.depth_scale
+        depth_file = self.directory / depth_path
+        if depth_file.exists():
+            depth = np.asarray(Image.open(depth_file),
+                               dtype=np.float64) / self.depth_scale
+        else:
+            # Some official archives lack depth files (Bonn static:
+            # 906 missing).  Treat as absent depth (0), keeping the
+            # frame and its ground truth instead of failing.
+            depth = np.zeros_like(gray)
         frame = (ts, gray, depth)
         if len(self._cache) > 8:
             self._cache.clear()

@@ -17,12 +17,25 @@ from .paper_frontend import (
     verify_weights,
 )
 from .paper_pipeline import aggregate, recovery, run_paper_series
-from .paper_series import PAPER45
+from .paper_series import (
+    ALL_SERIES,
+    BONN_ALL,
+    ICL_ALL,
+    PAPER45,
+    SERIES_SETS,
+    TUM_ALL,
+    select_entries,
+)
 from .pipeline import build_problem, run_sequence
 
 __all__ = [
+    "ALL_SERIES",
+    "BONN_ALL",
+    "ICL_ALL",
     "INTRINSICS_PRESETS",
     "PAPER45",
+    "SERIES_SETS",
+    "TUM_ALL",
     "PaperFrontendConfig",
     "SuperPointLightGlueAdapter",
     "aggregate",
@@ -40,6 +53,7 @@ __all__ = [
     "huber_no_curvature",
     "huber_objective",
     "run_sequence",
+    "select_entries",
     "stagnation_diagnostic",
     "umeyama_se3",
 ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the paper's 45-sequence evaluation.
+"""Reproduce the paper evaluation, or run TUM/Bonn/ICL-NUIM all.
 
 Prerequisites (see REPRODUCING.md): datasets under --data-root,
 your own torch + pinned LightGlue + OpenCV installation, and the
@@ -13,6 +13,14 @@ Examples:
     python examples/reproduce_paper.py --data-root data \
         --weights-dir ~/.cache/torch/hub/checkpoints \
         --cache-dir cache/paper45 --out results-paper.csv
+    python examples/reproduce_paper.py --set all --list
+    python examples/reproduce_paper.py --set all --data-root data \
+        --weights-dir ~/.cache/torch/hub/checkpoints \
+        --only fr1_desk,bonn_static,icl_of_kt3 --out results-all.csv
+
+``--set`` selects the denominator: ``paper45`` (default, the
+paper's 45), ``tum`` (47), ``bonn`` (26), ``icl`` (8) or ``all``
+(81 = 47 + 26 + 8).  Do not mix denominators when reporting.
 
 Track caches (--cache-dir) are generated caches of a restrictively
 licensed model: keep them local, do not redistribute.
@@ -38,31 +46,48 @@ from robust_rgbd_ba.paper_pipeline import (  # noqa: E402
     initial_poses_vo,
     run_paper_series_from_poses,
 )
-from robust_rgbd_ba.paper_series import PAPER45, load_dataset  # noqa: E402
+from robust_rgbd_ba.paper_series import (  # noqa: E402
+    SERIES_SETS,
+    load_dataset,
+    select_entries,
+)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--data-root", required=True,
+    ap.add_argument("--set", default="paper45",
+                    choices=sorted(SERIES_SETS),
+                    help="series set / denominator (default paper45)")
+    ap.add_argument("--list", action="store_true",
+                    help="list selected series and exit")
+    ap.add_argument("--data-root", default=None,
                     help="directory containing the sequence folders")
-    ap.add_argument("--weights-dir", required=True,
+    ap.add_argument("--weights-dir", default=None,
                     help="dir with superpoint_v1.pth and "
                          "superpoint_lightglue_v0-1_arxiv.pth "
                          "(obtained by you; hash-verified)")
     ap.add_argument("--only", default=None,
-                    help="comma-separated series names (default: 45)")
+                    help="comma-separated series names in the set")
     ap.add_argument("--cache-dir", default=None,
                     help="local track-cache directory (optional)")
     ap.add_argument("--out", default="results-paper.csv")
     args = ap.parse_args()
+    entries = select_entries(args.set, args.only)
+    if args.list:
+        for entry in entries:
+            print(f"{entry['group']}\t{entry['name']}\t"
+                  f"{entry['directory']}")
+        print(f"set={args.set} n={len(entries)}")
+        return
+    if not args.data_root or not args.weights_dir:
+        ap.error("--data-root and --weights-dir are required "
+                 "unless --list is given")
 
     config = PaperFrontendConfig()
     adapter = SuperPointLightGlueAdapter(args.weights_dir, config)
     print("weights verified:",
           {k: v["matches_recorded"]
            for k, v in adapter.weight_records.items()}, flush=True)
-    entries = [e for e in PAPER45
-               if not args.only or e["name"] in args.only.split(",")]
     rows = []
     t_start = time.time()
     for i, entry in enumerate(entries):
@@ -112,6 +137,12 @@ def main():
                             "condition": cond,
                             **{k: rec.get(k) for k in fieldnames[3:]}})
     summary = aggregate(rows)
+    if args.set == "all" and rows:
+        # Overall 81-series denominator alongside per-dataset groups.
+        summary["all81"] = aggregate(
+            [{**row, "group": "all81"} for row in rows])["all81"]
+    summary["_set"] = {"set": args.set, "n_selected": len(entries),
+                        "n_completed": len(rows)}
     print(json.dumps(summary, indent=2))
     Path(str(args.out) + ".summary.json").write_text(
         json.dumps(summary, indent=2))

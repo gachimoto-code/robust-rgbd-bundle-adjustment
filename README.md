@@ -50,7 +50,9 @@ This package provides:
   tracks (stride-5 keyframes, lags 1/2/3/5 + loop candidates, PnP
   inlier gating), VO initial poses, local BA, the six global-BA
   conditions (losses A/B × native / no-curvature / IRLS, budget
-  130), the 45-sequence registry, recovery scores and aggregation.
+  130), sequence registries (the paper's 45, plus every
+  ground-truth sequence of TUM RGB-D, Bonn RGB-D Dynamic and
+  ICL-NUIM: 47 + 26 + 8 = 81), recovery scores and aggregation.
   SuperPoint weights are restrictively licensed, so none are
   bundled: you obtain them from the official LightGlue release
   and the adapter verifies their SHA-256. See
@@ -138,9 +140,14 @@ Two frontends, kept distinct:
 - **Paper** (SuperPoint–LightGlue adapter, `paper_frontend.py` /
   `paper_pipeline.py`): reproduces the paper's procedure and
   45-sequence evaluation, given your own licensed weights and
-  datasets. See [REPRODUCING.md](REPRODUCING.md) for acquisition,
-  licence/safety checks, commands, and known deviations
-  (development-34 initialisation was originally mixed).
+  datasets. The same pipeline also covers all ground-truth
+  sequences of TUM RGB-D (47), Bonn RGB-D Dynamic (26, dynamic 24
+  + static 2) and ICL-NUIM (8): `--set tum|bonn|icl|all` in
+  `examples/reproduce_paper.py` (default `--set paper45`).
+  Denominators differ — do not mix the 45-sequence paper numbers
+  with the 81-sequence set. See [REPRODUCING.md](REPRODUCING.md)
+  for acquisition, licence/safety checks, commands, and known
+  deviations (development-34 initialisation was originally mixed).
 
 No third-party model weights or generated correspondence caches
 are included. You can also supply your own correspondences as
