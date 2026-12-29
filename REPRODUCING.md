@@ -129,7 +129,21 @@ running them, check for yourself:
 The adapter protocol, track building, cache IO, six global
 conditions, recovery and aggregation are covered by
 `tests/test_paper_frontend.py` with a synthetic fake adapter
-(no weights needed). The real SuperPoint–LightGlue path has
-**not** been executed in the environment where this code was
-prepared (no torch/OpenCV/weights there, by design); first run
-on your machine is the verification of that path.
+(no weights needed).
+
+The real SuperPoint–LightGlue path was executed on
+29 December 2026 on an Apple MacBook Air (M5, 32 GB; macOS
+26.6.2, Python 3.12.16, torch 2.16.0 CPU, OpenCV 5.1.0.95,
+NumPy 2.5.5, SciPy 1.18.1) for one sequence, `fr1desk`
+(613 frames, 120 keyframes, 634 pairs, 5,421 tracks, no VO
+failures; 612 s under contention with other jobs). Both weight
+files matched the recorded SHA-256 hashes. ATE (m):
+A native 0.02491, A no-curvature 0.01577, A IRLS 0.01577;
+B native 0.02439, B no-curvature 0.01571, B IRLS 0.01571
+(native→no-curvature −36.7% for A, −35.6% for B; objective
+recovery ≥ 0.7 for both losses). The paper's `fr1desk` values
+(A native 0.02634, A no-curvature 0.01569; B native 0.02504,
+B no-curvature 0.01555) differ in detail, as expected from the
+unified VO initialisation noted above; the no-curvature and
+IRLS values agree within about 1%. The full 45-sequence run
+has not been re-executed with this package.
