@@ -58,20 +58,35 @@ This package provides:
   and the adapter verifies their SHA-256. See
   [REPRODUCING.md](REPRODUCING.md).
 
-## Results (paper, historical denominator)
+## Results (all 81 sequences)
 
-The paper reported, on its 45 RGB-D sequences, with all other
-conditions identical and only the curvature correction toggled:
-geometric-mean ATE lowered by **35.8%** on 34 sequences
-(0.0559 m → 0.0359 m) and by **15.6%** on 11 further sequences
-(0.3289 m → 0.2776 m), closing at least 70% of the log objective
-gap on all 45 sequences for both loss configurations studied.
-Those are historical paper numbers. **The standard denominator
-of this code is all 81 ground-truth sequences** of TUM RGB-D
-(47), Bonn RGB-D Dynamic (26) and ICL-NUIM (8); report new runs
-on that denominator. A single linear-region residual is enough
-to trigger the stall in the synthetic problem; outliers are not
-required.
+The full evaluation has been run internally on **all 81
+ground-truth sequences** of TUM RGB-D (47), Bonn RGB-D Dynamic
+(26) and ICL-NUIM (8) — 486/486 conditions (6 per sequence:
+losses A/B × native / no-curvature / IRLS), no failures, budget
+130, exact Jacobian, with all other conditions identical and
+only the curvature correction toggled. Geometric-mean ATE (m):
+
+| sequences | loss | native | no-curvature | IRLS | change | lower ATE |
+|---|---|---:|---:|---:|---:|---:|
+| all 81 | A | 0.05239 | 0.04678 | 0.04667 | −10.72% | 52/81 |
+| all 81 | B | 0.05260 | 0.04739 | 0.04738 | −9.90% | 53/81 |
+| TUM 47 | A | 0.06362 | 0.05707 | 0.05713 | −10.30% | 27/47 |
+| Bonn 26 | A | 0.05880 | 0.05749 | 0.05694 | −2.23% | 17/26 |
+| ICL-NUIM 8 | A | 0.01150 | 0.00744 | 0.00744 | −35.32% | 8/8 |
+
+Objective recovery ≥ 0.7 on 81/81 sequences for loss A and
+80/80 for loss B (one sequence is excluded from the loss-B
+denominator because its native objective was already at or
+below the IRLS objective, so the recovery ratio is undefined
+there). Per-sequence values and run notes are in
+[results/all81-2026-12-29.md](results/all81-2026-12-29.md) and
+[results/all81-2026-12-29-summary.csv](results/all81-2026-12-29-summary.csv).
+Reproducing the run with this package requires your own
+datasets and licensed SuperPoint weights; see
+[REPRODUCING.md](REPRODUCING.md). A single linear-region
+residual is enough to trigger the stall in the synthetic
+problem; outliers are not required.
 
 ## Usage
 
@@ -148,8 +163,7 @@ Two frontends, kept distinct:
   licensed weights and datasets: `--set tum|bonn|icl|all` in
   `examples/reproduce_paper.py` (default `--set all`). See
   [REPRODUCING.md](REPRODUCING.md) for acquisition,
-  licence/safety checks, commands, and known deviations from
-  the paper's historical numbers.
+  licence/safety checks, commands, and the all-81 results.
 
 No third-party model weights or generated correspondence caches
 are included. You can also supply your own correspondences as

@@ -4,10 +4,16 @@ This document describes how to run the paper's procedure —
 including the frontend that produced the correspondences — on
 **all 81 ground-truth sequences** of TUM RGB-D (47), Bonn RGB-D
 Dynamic (26) and ICL-NUIM (8), which is the standard denominator
-of this code. The paper's historical numbers (geometric-mean
-ATE −35.8% on 34 sequences, −15.6% on 11 further sequences,
-objective recovery ≥ 70% on all 45) were measured on a smaller
-45-sequence denominator and are not a run configuration here.
+of this code. This evaluation has been run internally on all
+81 sequences (486/486 conditions, no failures); the aggregate
+and per-sequence results are in
+[results/all81-2026-12-29.md](results/all81-2026-12-29.md) and
+[results/all81-2026-12-29-summary.csv](results/all81-2026-12-29-summary.csv).
+Geometric-mean ATE over all 81 sequences went from 0.05239 m
+(native) to 0.04678 m (no-curvature) for loss A (−10.72%,
+IRLS 0.04667 m, lower ATE on 52/81 sequences) and from
+0.05260 m to 0.04739 m for loss B (−9.90%, IRLS 0.04738 m,
+lower ATE on 53/81 sequences).
 
 ## What is and is not in this repository
 
@@ -123,21 +129,21 @@ running them, check for yourself:
    `icl8`), an overall `all81` group, and a `_set` record of the
    selected/completed denominator.
 
-## Expected agreement and known deviations
+## Expected agreement and notes
 
-- The paper's historical numbers used a 45-sequence denominator
-  and, for part of it, **mixed VO initialisation** (different VO
-  variants per subgroup; the paper states this as a limitation)
-  before the same local-BA common start. This package uses one
-  unified VO initialisation for all 81 sequences, so per-sequence
-  numbers may differ from the paper in detail while the
-  native-vs-no-curvature contrast (identical correspondences,
-  initialisation, budget) is preserved.
-- ICL-NUIM intrinsics keep the official `fy = -480.0`.
 - Denominator: the standard denominator of this code is all 81
   ground-truth sequences (`tum`/`bonn`/`icl`/`all` = 47/26/8/81).
-  Do not mix new results with the paper's historical
-  45-sequence numbers when reporting.
+  Report results on that denominator.
+- ICL-NUIM intrinsics keep the official `fy = -480.0`.
+- In the internal all-81 run, `icl_lr_kt2` used an existing
+  track graph equivalent to keyframe stride 10, while the other
+  seven ICL-NUIM sequences used stride 5.
+- The official `bonn_static` archive lacks some depth files
+  (see step 3 above); the sequence stays in the denominator.
+- Objective recovery ≥ 0.7 held on 81/81 sequences for loss A
+  and 80/80 for loss B; the loss-B denominator excludes one
+  sequence whose native objective was already at or below the
+  IRLS objective, where the recovery ratio is undefined.
 
 ## Verification status
 
@@ -151,14 +157,15 @@ The real SuperPoint–LightGlue path was executed on
 26.6.2, Python 3.12.16, torch 2.16.0 CPU, OpenCV 5.1.0.95,
 NumPy 2.5.5, SciPy 1.18.1) for one sequence, `fr1_desk`
 (613 frames, 120 keyframes, 634 pairs, 5,421 tracks, no VO
-failures; 612 s under contention with other jobs). Both weight
-files matched the recorded SHA-256 hashes. ATE (m):
-A native 0.02491, A no-curvature 0.01577, A IRLS 0.01577;
-B native 0.02439, B no-curvature 0.01571, B IRLS 0.01571
-(native→no-curvature −36.7% for A, −35.6% for B; objective
-recovery ≥ 0.7 for both losses). The paper's `fr1_desk` values
-(A native 0.02634, A no-curvature 0.01569; B native 0.02504,
-B no-curvature 0.01555) differ in detail, as expected from the
-unified VO initialisation noted above; the no-curvature and
-IRLS values agree within about 1%. The full 81-sequence run
-has not yet been executed with this package.
+failures). Both weight files matched the recorded SHA-256
+hashes.
+
+The full 81-sequence evaluation (486/486 conditions, no
+failures) was run internally on 29 December 2026, split across
+a GMKtec EVO-X2 (SciPy 1.17.1) and an Apple MacBook Air M5
+(SciPy 1.18.1); note the SciPy version difference between the
+two machines. Aggregate and per-sequence results are in
+[results/all81-2026-12-29.md](results/all81-2026-12-29.md) and
+[results/all81-2026-12-29-summary.csv](results/all81-2026-12-29-summary.csv).
+Reproducing it with this package requires your own datasets
+and licensed weights, as described above.
