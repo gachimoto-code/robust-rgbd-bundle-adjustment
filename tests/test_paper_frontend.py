@@ -21,7 +21,6 @@ from robust_rgbd_ba.paper_pipeline import (  # noqa: E402
     recovery,
     select_tracks,
 )
-from robust_rgbd_ba.paper_series import PAPER45  # noqa: E402
 
 
 class FakeDataset:
@@ -70,12 +69,6 @@ class FakeAdapter:
     def match(self, state_a, state_b):
         idx = np.arange(100)
         return idx, idx
-
-
-def test_registry_is_45():
-    assert len(PAPER45) == 45
-    assert sum(1 for s in PAPER45 if s["group"] == "dev34") == 34
-    assert sum(1 for s in PAPER45 if s["group"] == "conf11") == 11
 
 
 def test_candidate_pairs_lags_and_loops():
@@ -139,9 +132,9 @@ def test_recovery_and_aggregate():
                 ("A_native", 0.10, 100.0), ("A_nocurv", 0.05, 10.0),
                 ("A_irls", 0.05, 10.0), ("B_native", 0.10, 100.0),
                 ("B_nocurv", 0.05, 10.0), ("B_irls", 0.05, 10.0)]}
-    summary = aggregate([{"group": "dev34", "series": "x",
+    summary = aggregate([{"group": "tum47", "series": "x",
                           "conditions": cond}])
-    entry = summary["dev34"]
+    entry = summary["tum47"]
     assert entry["ate_change_pct_A"] == -50.0
     assert entry["recovery_obj_A_ge_0.7"] == 1
 

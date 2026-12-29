@@ -2,8 +2,8 @@
 
 This is the frontend that produced the correspondences for the
 paper's numbers, reconstructed from the original research code
-(``build_tracks65`` / ``stage83_conf11.prepare`` in the private
-research repository):
+(the track-building code in the private research
+repository):
 
 - keyframes every 5 frames (stride 5);
 - SuperPoint extraction, ``max_num_keypoints=2048`` (all other

@@ -50,23 +50,26 @@ This package provides:
   tracks (stride-5 keyframes, lags 1/2/3/5 + loop candidates, PnP
   inlier gating), VO initial poses, local BA, the six global-BA
   conditions (losses A/B × native / no-curvature / IRLS, budget
-  130), sequence registries (the paper's 45, plus every
-  ground-truth sequence of TUM RGB-D, Bonn RGB-D Dynamic and
-  ICL-NUIM: 47 + 26 + 8 = 81), recovery scores and aggregation.
+  130), sequence registries for every ground-truth sequence of
+  TUM RGB-D, Bonn RGB-D Dynamic and ICL-NUIM (47 + 26 + 8 = 81),
+  recovery scores and aggregation.
   SuperPoint weights are restrictively licensed, so none are
   bundled: you obtain them from the official LightGlue release
   and the adapter verifies their SHA-256. See
   [REPRODUCING.md](REPRODUCING.md).
 
-## Results (paper)
+## Results (paper, historical denominator)
 
-On 45 RGB-D sequences (TUM RGB-D, Bonn RGB-D Dynamic, ICL-NUIM),
-with all other conditions identical and only the curvature
-correction toggled, turning it off lowered geometric-mean ATE by
-**35.8%** on 34 sequences (0.0559 m → 0.0359 m) and by **15.6%** on
-11 further sequences (0.3289 m → 0.2776 m), and closed at least 70%
-of the log objective gap on all 45 sequences for both loss
-configurations studied. A single linear-region residual is enough
+The paper reported, on its 45 RGB-D sequences, with all other
+conditions identical and only the curvature correction toggled:
+geometric-mean ATE lowered by **35.8%** on 34 sequences
+(0.0559 m → 0.0359 m) and by **15.6%** on 11 further sequences
+(0.3289 m → 0.2776 m), closing at least 70% of the log objective
+gap on all 45 sequences for both loss configurations studied.
+Those are historical paper numbers. **The standard denominator
+of this code is all 81 ground-truth sequences** of TUM RGB-D
+(47), Bonn RGB-D Dynamic (26) and ICL-NUIM (8); report new runs
+on that denominator. A single linear-region residual is enough
 to trigger the stall in the synthetic problem; outliers are not
 required.
 
@@ -138,16 +141,15 @@ Two frontends, kept distinct:
   identical correspondences, initialisation and budget, only the
   curvature correction toggled.
 - **Paper** (SuperPoint–LightGlue adapter, `paper_frontend.py` /
-  `paper_pipeline.py`): reproduces the paper's procedure and
-  45-sequence evaluation, given your own licensed weights and
-  datasets. The same pipeline also covers all ground-truth
-  sequences of TUM RGB-D (47), Bonn RGB-D Dynamic (26, dynamic 24
-  + static 2) and ICL-NUIM (8): `--set tum|bonn|icl|all` in
-  `examples/reproduce_paper.py` (default `--set paper45`).
-  Denominators differ — do not mix the 45-sequence paper numbers
-  with the 81-sequence set. See [REPRODUCING.md](REPRODUCING.md)
-  for acquisition, licence/safety checks, commands, and known
-  deviations (development-34 initialisation was originally mixed).
+  `paper_pipeline.py`): the paper's procedure, run on all
+  ground-truth sequences of TUM RGB-D (47), Bonn RGB-D Dynamic
+  (26, dynamic 24 + static 2) and ICL-NUIM (8) — 81 in total,
+  the standard denominator of this code — given your own
+  licensed weights and datasets: `--set tum|bonn|icl|all` in
+  `examples/reproduce_paper.py` (default `--set all`). See
+  [REPRODUCING.md](REPRODUCING.md) for acquisition,
+  licence/safety checks, commands, and known deviations from
+  the paper's historical numbers.
 
 No third-party model weights or generated correspondence caches
 are included. You can also supply your own correspondences as

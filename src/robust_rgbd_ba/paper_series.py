@@ -1,29 +1,19 @@
-"""Sequence registries: the paper 45 and TUM/Bonn/ICL-NUIM all.
+"""Sequence registries: TUM/Bonn/ICL-NUIM all ground-truth series.
 
-``dev34``: TUM fr1/fr2/fr3, ICL-NUIM, Bonn dynamic (the
-development set of the paper).  ``conf11``: ETH3D, Bonn, OpenLORIS
-market/home (the held-out confirmation set).  Intrinsics are the
-values recorded in the original research configs; note
-``icl_lr_kt2`` was run with ``fy = -480.0`` exactly as recorded
-there, and is kept verbatim for reproduction.
+The standard denominator of this package is all 81 ground-truth
+sequences of TUM RGB-D (47), Bonn RGB-D Dynamic (26) and ICL-NUIM
+(8): ``TUM_ALL`` / ``BONN_ALL`` / ``ICL_ALL``, combined as
+``ALL_SERIES``.  The TUM validation sequences, whose ground truth
+is withheld by the benchmark, are not included.  Bonn includes
+its 24 dynamic plus 2 static sequences; the official
+``bonn_static`` archive is known to lack 906 depth files, which
+the loader treats as absent depth rather than dropping the
+sequence.  ICL-NUIM is living-room ``lr kt0``--``kt3`` plus
+office ``of kt0``--``kt3`` (TUM-format PNGs, depth scale 5000,
+official ``fy = -480.0``).
 
 Dataset bodies are not bundled.  ``source`` names the official
 distribution; see REPRODUCING.md for acquisition.
-
-Denominators are kept distinct and must not be mixed:
-
-- ``PAPER45``: the paper's 45 sequences (34 + 11, including ETH3D
-  and OpenLORIS confirmation sequences).
-- ``TUM_ALL`` (47), ``BONN_ALL`` (26) and ``ICL_ALL`` (8): every
-  ground-truth sequence of those three datasets, 81 in total
-  (``ALL_SERIES``).  The TUM validation sequences, whose ground
-  truth is withheld by the benchmark, are not included.  Bonn
-  includes its 24 dynamic plus 2 static sequences; the official
-  ``bonn_static`` archive is known to lack 906 depth files, which
-  the loader treats as absent depth rather than dropping the
-  sequence.  ICL-NUIM is living-room ``lr kt0``--``kt3`` plus
-  office ``of kt0``--``kt3`` (TUM-format PNGs, depth scale 5000,
-  official ``fy = -480.0``).
 """
 
 _BONN = dict(fx=542.822841, fy=542.57687, cx=315.59352, cy=237.756098)
@@ -51,104 +41,14 @@ def _s(name, group, directory, intr, source, bonn_gt=False,
 _TUM = "TUM RGB-D (cvg.cit.tum.de)"
 _BONN_SRC = "Bonn RGB-D Dynamic (ipb.uni-bonn.de)"
 _ICL_SRC = "ICL-NUIM (imperial.ac.uk)"
-_ETH3D = "ETH3D SLAM (eth3d.net)"
-_OPENLORIS = "OpenLORIS-Scene (lifelong-robotic-vision.github.io)"
 _DATASET_BY_SOURCE.update({
     _TUM: "tum", _BONN_SRC: "bonn", _ICL_SRC: "icl",
-    _ETH3D: "eth3d", _OPENLORIS: "openloris",
 })
-
-DEV34 = [
-    _s("fr1desk", "dev34", "rgbd_dataset_freiburg1_desk", _FR1, _TUM),
-    _s("icl_lr_kt2", "dev34", "living_room_traj2_frei_png", _ICL,
-       _ICL_SRC),
-    _s("fr3sitting", "dev34", "rgbd_dataset_freiburg3_sitting_xyz",
-       _FR3, _TUM),
-    _s("fr3walking", "dev34", "rgbd_dataset_freiburg3_walking_xyz",
-       _FR3, _TUM),
-    _s("bonn_balloon_tracking", "dev34", "rgbd_bonn_balloon_tracking",
-       _BONN, _BONN_SRC, True),
-    _s("bonn_person_tracking", "dev34", "rgbd_bonn_person_tracking",
-       _BONN, _BONN_SRC, True),
-    _s("fr1desk2", "dev34", "rgbd_dataset_freiburg1_desk2", _FR1, _TUM),
-    _s("fr1floor", "dev34", "rgbd_dataset_freiburg1_floor", _FR1, _TUM),
-    _s("fr1plant", "dev34", "rgbd_dataset_freiburg1_plant", _FR1, _TUM),
-    _s("fr1room", "dev34", "rgbd_dataset_freiburg1_room", _FR1, _TUM),
-    _s("fr1teddy", "dev34", "rgbd_dataset_freiburg1_teddy", _FR1, _TUM),
-    _s("fr1xyz", "dev34", "rgbd_dataset_freiburg1_xyz", _FR1, _TUM),
-    _s("fr2desk", "dev34", "rgbd_dataset_freiburg2_desk", _FR2, _TUM),
-    _s("fr2desk_with_person", "dev34",
-       "rgbd_dataset_freiburg2_desk_with_person", _FR2, _TUM),
-    _s("fr2dishes", "dev34", "rgbd_dataset_freiburg2_dishes", _FR2,
-       _TUM),
-    _s("fr2flowerbouquet", "dev34",
-       "rgbd_dataset_freiburg2_flowerbouquet", _FR2, _TUM),
-    _s("fr2flowerbouquet_brownbg", "dev34",
-       "rgbd_dataset_freiburg2_flowerbouquet_brownbackground", _FR2,
-       _TUM),
-    _s("fr2metallic_sphere", "dev34",
-       "rgbd_dataset_freiburg2_metallic_sphere", _FR2, _TUM),
-    _s("fr2rpy", "dev34", "rgbd_dataset_freiburg2_rpy", _FR2, _TUM),
-    _s("fr2xyz", "dev34", "rgbd_dataset_freiburg2_xyz", _FR2, _TUM),
-    _s("fr3large_cabinet", "dev34",
-       "rgbd_dataset_freiburg3_large_cabinet", _FR3, _TUM),
-    _s("fr3long_office_household", "dev34",
-       "rgbd_dataset_freiburg3_long_office_household", _FR3, _TUM),
-    _s("fr3nostructure_texture_near", "dev34",
-       "rgbd_dataset_freiburg3_nostructure_texture_near_withloop",
-       _FR3, _TUM),
-    _s("fr3sitting_static", "dev34",
-       "rgbd_dataset_freiburg3_sitting_static", _FR3, _TUM),
-    _s("fr3structure_texture_far", "dev34",
-       "rgbd_dataset_freiburg3_structure_texture_far", _FR3, _TUM),
-    _s("bonn_balloon", "dev34", "rgbd_bonn_balloon", _BONN,
-       _BONN_SRC, True),
-    _s("bonn_balloon2", "dev34", "rgbd_bonn_balloon2", _BONN,
-       _BONN_SRC, True),
-    _s("bonn_crowd2", "dev34", "rgbd_bonn_crowd2", _BONN,
-       _BONN_SRC, True),
-    _s("bonn_crowd3", "dev34", "rgbd_bonn_crowd3", _BONN,
-       _BONN_SRC, True),
-    _s("bonn_kidnapping_box2", "dev34", "rgbd_bonn_kidnapping_box2",
-       _BONN, _BONN_SRC, True),
-    _s("bonn_moving_nonobstructing_box", "dev34",
-       "rgbd_bonn_moving_nonobstructing_box", _BONN, _BONN_SRC, True),
-    _s("bonn_placing_nonobstructing_box", "dev34",
-       "rgbd_bonn_placing_nonobstructing_box", _BONN, _BONN_SRC, True),
-    _s("bonn_synchronous2", "dev34", "rgbd_bonn_synchronous2", _BONN,
-       _BONN_SRC, True),
-    _s("bonn_static_close_far", "dev34", "rgbd_bonn_static_close_far",
-       _BONN, _BONN_SRC, True),
-]
-
-# ETH3D intrinsics come from each sequence's calibration.txt in the
-# original code; OpenLORIS likewise from its calibration files.
-# ``intrinsics=None`` means: read calibration.txt (fx fy cx cy ...)
-# from the sequence directory.
-CONF11 = [
-    _s("desk_3", "conf11", "desk_3", None, _ETH3D),
-    _s("sofa_1", "conf11", "sofa_1", None, _ETH3D),
-    _s("plant_scene_2", "conf11", "plant_scene_2", None, _ETH3D),
-    _s("motion_1", "conf11", "motion_1", None, _ETH3D),
-    _s("planar_2", "conf11", "planar_2", None, _ETH3D),
-    _s("ceiling_1", "conf11", "ceiling_1", None, _ETH3D),
-    _s("reflective_1", "conf11", "reflective_1", None, _ETH3D),
-    _s("bonn_moving_obstructing_box2", "conf11",
-       "rgbd_bonn_moving_obstructing_box2", _BONN, _BONN_SRC, True),
-    _s("bonn_person_tracking2", "conf11",
-       "rgbd_bonn_person_tracking2", _BONN, _BONN_SRC, True),
-    _s("market1-3", "conf11", "market1-3", None, _OPENLORIS),
-    _s("home1-1", "conf11", "home1-1", None, _OPENLORIS),
-]
-
-PAPER45 = DEV34 + CONF11
-
 
 # ---------------------------------------------------------------------
 # All ground-truth sequences of TUM RGB-D (47), Bonn RGB-D Dynamic
-# (26) and ICL-NUIM (8).  Names follow the internal all-81 registry
-# (fr1_desk style); paper45 names such as fr1desk are accepted as
-# aliases by select_entries().
+# (26) and ICL-NUIM (8), 81 in total.  Canonical names are the
+# fr1_desk style used by --only.
 # ---------------------------------------------------------------------
 
 _TUM_ALL_SPEC = [
@@ -255,36 +155,18 @@ ICL_ALL = [
 ALL_SERIES = TUM_ALL + BONN_ALL + ICL_ALL
 
 SERIES_SETS = {
-    "paper45": PAPER45,
     "tum": TUM_ALL,
     "bonn": BONN_ALL,
     "icl": ICL_ALL,
     "all": ALL_SERIES,
 }
 
-# Aliases accepted by --only in addition to canonical names: the
-# paper45 short names (same directory) and two internal all-81
-# spellings.
-_ALIASES = {
-    "fr2_flowerbouquet_brownbg":
-        "fr2_flowerbouquet_brownbackground",
-    "fr3_nostructure_texture_near":
-        "fr3_nostructure_texture_near_withloop",
-}
-for _paper in PAPER45:
-    for _entry in ALL_SERIES:
-        if _paper["directory"] == _entry["directory"]:
-            _ALIASES.setdefault(_paper["name"], _entry["name"])
-            _ALIASES.setdefault(_entry["name"], _paper["name"])
-
-
-def select_entries(set_name="paper45", only=None):
+def select_entries(set_name="all", only=None):
     """Entries of a named set, optionally filtered by ``only``.
 
-    ``only`` is a comma-separated string (or iterable) of series
-    names; paper45 short names and directory names are accepted as
-    aliases.  Unknown names raise ``KeyError`` instead of silently
-    selecting nothing.
+    ``only`` is a comma-separated string (or iterable) of
+    canonical series names (e.g. ``fr1_desk``).  Unknown names
+    raise ``KeyError`` instead of silently selecting nothing.
     """
     if set_name not in SERIES_SETS:
         raise KeyError(
@@ -297,13 +179,10 @@ def select_entries(set_name="paper45", only=None):
         wanted = [w.strip() for w in only.split(",") if w.strip()]
     else:
         wanted = list(only)
-    by_key = {}
-    for entry in entries:
-        by_key[entry["name"]] = entry
-        by_key[entry["directory"]] = entry
+    by_name = {entry["name"]: entry for entry in entries}
     selected, unknown = [], []
     for name in wanted:
-        entry = by_key.get(name) or by_key.get(_ALIASES.get(name))
+        entry = by_name.get(name)
         if entry is None:
             unknown.append(name)
         elif entry not in selected:
@@ -314,7 +193,7 @@ def select_entries(set_name="paper45", only=None):
     return selected
 
 
-def series_by_name(name, set_name="paper45"):
+def series_by_name(name, set_name="all"):
     return select_entries(set_name, [name])[0]
 
 
@@ -325,12 +204,7 @@ def load_dataset(data_root, entry):
     from .dataset import RGBDDataset
 
     directory = Path(data_root) / entry["directory"]
-    intr = entry["intrinsics"]
-    if intr is None:
-        calib = (directory / "calibration.txt").read_text().split()
-        fx, fy, cx, cy = (float(v) for v in calib[:4])
-        intr = dict(fx=fx, fy=fy, cx=cx, cy=cy)
     return RGBDDataset(
-        directory, intrinsics=intr,
+        directory, intrinsics=entry["intrinsics"],
         depth_scale=entry.get("depth_scale", 5000.0),
         bonn_gt_transform=entry["bonn_gt_transform"])

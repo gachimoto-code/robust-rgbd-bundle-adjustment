@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the paper evaluation, or run TUM/Bonn/ICL-NUIM all.
+"""Run the paper frontend on TUM/Bonn/ICL-NUIM all series.
 
 Prerequisites (see REPRODUCING.md): datasets under --data-root,
 your own torch + pinned LightGlue + OpenCV installation, and the
@@ -9,18 +9,17 @@ release in --weights-dir (hash-verified, never downloaded here).
 Examples:
     python examples/reproduce_paper.py --data-root data \
         --weights-dir ~/.cache/torch/hub/checkpoints \
-        --only fr1desk --out results-paper.csv
+        --only fr1_desk --out results-all.csv
     python examples/reproduce_paper.py --data-root data \
         --weights-dir ~/.cache/torch/hub/checkpoints \
-        --cache-dir cache/paper45 --out results-paper.csv
-    python examples/reproduce_paper.py --set all --list
-    python examples/reproduce_paper.py --set all --data-root data \
-        --weights-dir ~/.cache/torch/hub/checkpoints \
-        --only fr1_desk,bonn_static,icl_of_kt3 --out results-all.csv
+        --cache-dir cache/all81 --out results-all.csv
+    python examples/reproduce_paper.py --list
+    python examples/reproduce_paper.py --set tum --list
 
-``--set`` selects the denominator: ``paper45`` (default, the
-paper's 45), ``tum`` (47), ``bonn`` (26), ``icl`` (8) or ``all``
-(81 = 47 + 26 + 8).  Do not mix denominators when reporting.
+``--set`` selects the denominator: ``all`` (default, 81 =
+47 + 26 + 8), ``tum`` (47), ``bonn`` (26) or ``icl`` (8).
+``--only`` takes canonical series names (e.g.
+``fr1_desk,bonn_static,icl_of_kt3``).
 
 Track caches (--cache-dir) are generated caches of a restrictively
 licensed model: keep them local, do not redistribute.
@@ -55,9 +54,9 @@ from robust_rgbd_ba.paper_series import (  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--set", default="paper45",
+    ap.add_argument("--set", default="all",
                     choices=sorted(SERIES_SETS),
-                    help="series set / denominator (default paper45)")
+                    help="series set / denominator (default all)")
     ap.add_argument("--list", action="store_true",
                     help="list selected series and exit")
     ap.add_argument("--data-root", default=None,
@@ -70,7 +69,7 @@ def main():
                     help="comma-separated series names in the set")
     ap.add_argument("--cache-dir", default=None,
                     help="local track-cache directory (optional)")
-    ap.add_argument("--out", default="results-paper.csv")
+    ap.add_argument("--out", default="results-all.csv")
     args = ap.parse_args()
     entries = select_entries(args.set, args.only)
     if args.list:

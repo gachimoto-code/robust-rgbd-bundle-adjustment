@@ -1,9 +1,13 @@
-# Reproducing the paper
+# Reproducing the evaluation
 
-This document describes how to reproduce the paper's
-45-sequence evaluation (geometric-mean ATE −35.8% on 34 sequences,
-−15.6% on 11 further sequences, objective recovery ≥ 70% on all
-45) including the frontend that produced the correspondences.
+This document describes how to run the paper's procedure —
+including the frontend that produced the correspondences — on
+**all 81 ground-truth sequences** of TUM RGB-D (47), Bonn RGB-D
+Dynamic (26) and ICL-NUIM (8), which is the standard denominator
+of this code. The paper's historical numbers (geometric-mean
+ATE −35.8% on 34 sequences, −15.6% on 11 further sequences,
+objective recovery ≥ 70% on all 45) were measured on a smaller
+45-sequence denominator and are not a run configuration here.
 
 ## What is and is not in this repository
 
@@ -27,10 +31,9 @@ correspondence caches generated from them**. Instead it contains:
   (window 15, step 5, separated Huber 8 px / 2), global BA
   (≤ 4000 tracks, budget `max_nfev=130`, losses A/B ×
   native / no-curvature / IRLS), ATE, recovery scores, aggregation;
-- sequence registries (`paper_series`): `PAPER45` (34 + 11, with
-  the intrinsics recorded in the original configs), and the
-  all-sequence sets `TUM_ALL` (47), `BONN_ALL` (26) and `ICL_ALL`
-  (8), 81 in total (`ALL_SERIES`);
+- sequence registries (`paper_series`): `TUM_ALL` (47),
+  `BONN_ALL` (26) and `ICL_ALL` (8), 81 in total (`ALL_SERIES`),
+  with the intrinsics recorded in the original configs;
 - a track-cache format (`.npz`: `obs` = [track, kf, u, v, z],
   `stats` JSON) so you can cache your own generated tracks
   locally. **Do not redistribute such caches** — they are
@@ -85,8 +88,7 @@ running them, check for yourself:
    TUM RGB-D (cvg.cit.tum.de), Bonn RGB-D Dynamic
    (ipb.uni-bonn.de), ICL-NUIM (doc.ic.ac.uk; TUM-format PNGs,
    living room `living_room_traj<N>_frei_png`, office
-   `traj<N>_frei_png`), ETH3D SLAM (eth3d.net; keep each
-   sequence's `calibration.txt`), OpenLORIS-Scene. Each sequence
+   `traj<N>_frei_png`). Each sequence
    is TUM format (`rgb.txt`, `depth.txt`, `groundtruth.txt`,
    `rgb/`, `depth/`; depth scale 5000 for TUM/Bonn/ICL-NUIM).
    Bonn ground truth is corrected with the dataset's published
@@ -103,44 +105,39 @@ running them, check for yourself:
    python examples/reproduce_paper.py \
        --data-root data \
        --weights-dir ~/.cache/torch/hub/checkpoints \
-       --cache-dir cache/paper45 \
-       --out results-paper.csv
+       --cache-dir cache/all81 \
+       --out results-all.csv
    ```
 
-   `--only fr1desk,desk_3` runs a subset. `--set` selects the
-   denominator: `paper45` (default), `tum` (47), `bonn` (26),
-   `icl` (8) or `all` (81); `--set all --list` prints the
-   registry without needing data or weights, and `--only` accepts
-   all-series names (e.g. `fr1_desk,bonn_static,icl_of_kt3`) as
-   well as paper45 short names. Progress is printed as
-   done/total with elapsed time and an ETA from measured
-   throughput. Output: per-series × condition CSV (ATE, objective
-   A/B, nfev, status, optimality) plus
-   `results-paper.csv.summary.json` with per-group geometric-mean
-   ATE, native→no-curvature change (%), and objective-recovery
-   ≥ 0.7 counts. For `--set all` the summary carries the
-   per-dataset groups (`tum47`, `bonn26`, `icl8`), an overall
-   `all81` group, and a `_set` record of the selected/completed
-   denominator.
+   `--set` selects the denominator: `all` (default, 81), `tum`
+   (47), `bonn` (26) or `icl` (8); `--list` prints the selected
+   registry without needing data or weights, and
+   `--only fr1_desk,bonn_static,icl_of_kt3` runs a subset by
+   canonical series name. Progress is printed as done/total with
+   elapsed time and an ETA from measured throughput. Output:
+   per-series × condition CSV (ATE, objective A/B, nfev, status,
+   optimality) plus `results-all.csv.summary.json` with
+   per-group geometric-mean ATE, native→no-curvature change (%),
+   and objective-recovery ≥ 0.7 counts. For `--set all` the
+   summary carries the per-dataset groups (`tum47`, `bonn26`,
+   `icl8`), an overall `all81` group, and a `_set` record of the
+   selected/completed denominator.
 
 ## Expected agreement and known deviations
 
-- The confirmation 11 (ETH3D/Bonn/OpenLORIS) used exactly this
-  unified procedure in the paper, so agreement should be close
-  (solver/BLAS nondeterminism aside).
-- The development 34 originally used **mixed VO initialisation**
-  (different VO variants per subgroup; the paper states this as a
-  limitation) before the same local-BA common start. This package
-  uses the unified VO initialisation for all 45, so development
+- The paper's historical numbers used a 45-sequence denominator
+  and, for part of it, **mixed VO initialisation** (different VO
+  variants per subgroup; the paper states this as a limitation)
+  before the same local-BA common start. This package uses one
+  unified VO initialisation for all 81 sequences, so per-sequence
   numbers may differ from the paper in detail while the
   native-vs-no-curvature contrast (identical correspondences,
   initialisation, budget) is preserved.
-- `icl_lr_kt2` intrinsics keep `fy = -480.0` exactly as recorded
-  in the original config.
-- Denominators: `paper45` is the paper's 45 sequences;
-  `tum`/`bonn`/`icl`/`all` are 47/26/8/81 ground-truth sequences
-  of the three datasets. They are different denominators; do not
-  mix them when reporting.
+- ICL-NUIM intrinsics keep the official `fy = -480.0`.
+- Denominator: the standard denominator of this code is all 81
+  ground-truth sequences (`tum`/`bonn`/`icl`/`all` = 47/26/8/81).
+  Do not mix new results with the paper's historical
+  45-sequence numbers when reporting.
 
 ## Verification status
 
@@ -152,16 +149,16 @@ conditions, recovery and aggregation are covered by
 The real SuperPoint–LightGlue path was executed on
 29 December 2026 on an Apple MacBook Air (M5, 32 GB; macOS
 26.6.2, Python 3.12.16, torch 2.16.0 CPU, OpenCV 5.1.0.95,
-NumPy 2.5.5, SciPy 1.18.1) for one sequence, `fr1desk`
+NumPy 2.5.5, SciPy 1.18.1) for one sequence, `fr1_desk`
 (613 frames, 120 keyframes, 634 pairs, 5,421 tracks, no VO
 failures; 612 s under contention with other jobs). Both weight
 files matched the recorded SHA-256 hashes. ATE (m):
 A native 0.02491, A no-curvature 0.01577, A IRLS 0.01577;
 B native 0.02439, B no-curvature 0.01571, B IRLS 0.01571
 (native→no-curvature −36.7% for A, −35.6% for B; objective
-recovery ≥ 0.7 for both losses). The paper's `fr1desk` values
+recovery ≥ 0.7 for both losses). The paper's `fr1_desk` values
 (A native 0.02634, A no-curvature 0.01569; B native 0.02504,
 B no-curvature 0.01555) differ in detail, as expected from the
 unified VO initialisation noted above; the no-curvature and
-IRLS values agree within about 1%. The full 45-sequence run
-has not been re-executed with this package.
+IRLS values agree within about 1%. The full 81-sequence run
+has not yet been executed with this package.

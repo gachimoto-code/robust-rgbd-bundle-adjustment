@@ -14,7 +14,6 @@ from robust_rgbd_ba.paper_series import (  # noqa: E402
     ALL_SERIES,
     BONN_ALL,
     ICL_ALL,
-    PAPER45,
     SERIES_SETS,
     TUM_ALL,
     load_dataset,
@@ -25,13 +24,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_registry_counts_and_no_duplicates():
-    assert len(PAPER45) == 45
     assert len(TUM_ALL) == 47
     assert len(BONN_ALL) == 26
     assert len(ICL_ALL) == 8
     assert len(ALL_SERIES) == 81
     assert {k: len(v) for k, v in SERIES_SETS.items()} == {
-        "paper45": 45, "tum": 47, "bonn": 26, "icl": 8, "all": 81}
+        "tum": 47, "bonn": 26, "icl": 8, "all": 81}
     for entries in (TUM_ALL, BONN_ALL, ICL_ALL, ALL_SERIES):
         names = [e["name"] for e in entries]
         dirs = [e["directory"] for e in entries]
@@ -70,18 +68,18 @@ def test_intrinsics_and_loader_flags():
     assert by_name["fr3_teddy"]["intrinsics"]["fx"] == 535.4
 
 
-def test_select_entries_aliases_and_unknown():
+def test_select_entries_canonical_names_and_unknown():
+    # Default set is all 81.
     assert [e["name"] for e in select_entries()] == [
-        e["name"] for e in PAPER45]
+        e["name"] for e in ALL_SERIES]
     assert [e["name"] for e in select_entries(
-        "all", "fr1desk,bonn_static,icl_of_kt3")] == [
+        "all", "fr1_desk,bonn_static,icl_of_kt3")] == [
         "fr1_desk", "bonn_static", "icl_of_kt3"]
     assert [e["name"] for e in select_entries(
-        "paper45", "fr1_desk")] == ["fr1desk"]
-    assert [e["name"] for e in select_entries(
-        "tum", "fr3_nostructure_texture_near")] == [
-        "fr3_nostructure_texture_near_withloop"]
-    for bad in (("all", "no_such_series"), ("nope", None)):
+        "tum", "fr1_desk")] == ["fr1_desk"]
+    # Short names and unknown sets/series are rejected.
+    for bad in (("all", "fr1desk"), ("all", "no_such_series"),
+                ("nope", None)):
         try:
             select_entries(*bad)
         except KeyError:
@@ -100,7 +98,7 @@ def test_cli_list_selection():
     out = subprocess.run(
         [sys.executable, "examples/reproduce_paper.py", "--list"],
         cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    assert "set=paper45 n=45" in out
+    assert "set=all n=81" in out
 
 
 def test_aggregate_groups_for_all_set():
