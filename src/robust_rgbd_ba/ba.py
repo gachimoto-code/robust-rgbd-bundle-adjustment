@@ -10,9 +10,9 @@ The Jacobian is exact for the total-rotation-vector parameterisation
 ``R = R0 exp([dtheta]x)`` (right-Jacobian factor included) and gives
 zero derivative through the ``Z >= 0.1`` clip.
 
-Only NumPy/SciPy are used.  Feature detection/matching (the frontend
-that produced the correspondences in the paper) is intentionally not
-part of this package: supply observations as arrays.
+Only NumPy/SciPy are used.  The paper frontend (SuperPoint--LightGlue) is provided as an
+adapter in :mod:`robust_rgbd_ba.paper_frontend`; its weights are
+not bundled (restrictive licence) and must be obtained by the user.
 """
 from dataclasses import dataclass
 
@@ -65,6 +65,10 @@ class RGBDBundleAdjustment:
         Observed pixel coordinates.
     obs_depth : (N,) float array
         Observed depth in metres; ``0`` (or negative) means absent.
+    row_weights : (3N,) float array or None
+        Optional per-residual-row multipliers (sqrt of IRLS weights),
+        applied to residuals and Jacobian rows.  Row order is
+        ``[r_uv (2N), r_z (N)]`` as returned by :meth:`residuals`.
     """
 
     fx: float
@@ -75,6 +79,7 @@ class RGBDBundleAdjustment:
     obs_landmark: np.ndarray
     obs_uv: np.ndarray
     obs_depth: np.ndarray
+    row_weights: np.ndarray = None
 
     def _unpack(self, x, r0, t0, n_poses, n_landmarks):
         dth = np.zeros((n_poses, 3))
@@ -103,7 +108,10 @@ class RGBDBundleAdjustment:
         has_z = self.obs_depth > 0
         sigma = 0.01 * np.maximum(self.obs_depth, 1e-6) ** 2
         r_z = np.where(has_z, (pc[:, 2] - self.obs_depth) / sigma, 0.0)
-        return np.concatenate([r_uv.ravel(), r_z])
+        r = np.concatenate([r_uv.ravel(), r_z])
+        if self.row_weights is not None:
+            r = r * self.row_weights
+        return r
 
     def jacobian(self, x, r0, t0, n_poses, n_landmarks):
         r, _, _, dth, pc = self._camera_points(x, r0, t0, n_poses, n_landmarks)
@@ -171,10 +179,13 @@ class RGBDBundleAdjustment:
             n_pose_var + self.obs_landmark * 3, jz_lm[:, None, :])
 
         shape = (3 * n_obs, n_pose_var + n_landmarks * 3)
-        return sparse.coo_matrix(
+        jac = sparse.coo_matrix(
             (np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
             shape=shape,
         ).tocsr()
+        if self.row_weights is not None:
+            jac = sparse.diags(self.row_weights) @ jac
+        return jac
 
     def solve(self, poses_init, landmarks_init, loss="no_curvature",
               f_scale=2.0, max_nfev=130):

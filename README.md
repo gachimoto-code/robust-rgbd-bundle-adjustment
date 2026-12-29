@@ -46,6 +46,15 @@ This package provides:
   building, bundle adjustment, and ATE evaluation after SE(3)
   alignment — so a sequence can be run from raw files to ATE with
   no learned model weights.
+- The **paper frontend** as an adapter — SuperPoint–LightGlue
+  tracks (stride-5 keyframes, lags 1/2/3/5 + loop candidates, PnP
+  inlier gating), VO initial poses, local BA, the six global-BA
+  conditions (losses A/B × native / no-curvature / IRLS, budget
+  130), the 45-sequence registry, recovery scores and aggregation.
+  SuperPoint weights are restrictively licensed, so none are
+  bundled: you obtain them from the official LightGlue release
+  and the adapter verifies their SHA-256. See
+  [REPRODUCING.md](REPRODUCING.md).
 
 ## Results (paper)
 
@@ -117,15 +126,24 @@ print(summary["init"], summary["results"])
 
 ## Scope
 
-The included frontend is classical (Harris + gradient histograms)
-and exists so the pipeline runs without learned weights. It is
-**not** the frontend used for the paper's numbers — those
-correspondences came from a learned matcher — so absolute ATE from
-this pipeline will differ from (and generally be worse than) the
-paper's. The native-vs-no-curvature comparison remains controlled:
-identical correspondences, initialisation and budget, only the
-curvature correction toggled. No third-party model weights are
-included. You can also supply your own correspondences as
+Two frontends, kept distinct:
+
+- **Classical** (Harris + gradient histograms, `pipeline.py`):
+  runs with no learned weights. It is **not** the frontend used
+  for the paper's numbers, so absolute ATE from it will differ
+  from (and generally be worse than) the paper's. The
+  native-vs-no-curvature comparison remains controlled:
+  identical correspondences, initialisation and budget, only the
+  curvature correction toggled.
+- **Paper** (SuperPoint–LightGlue adapter, `paper_frontend.py` /
+  `paper_pipeline.py`): reproduces the paper's procedure and
+  45-sequence evaluation, given your own licensed weights and
+  datasets. See [REPRODUCING.md](REPRODUCING.md) for acquisition,
+  licence/safety checks, commands, and known deviations
+  (development-34 initialisation was originally mixed).
+
+No third-party model weights or generated correspondence caches
+are included. You can also supply your own correspondences as
 observation arrays to `RGBDBundleAdjustment` directly.
 
 ## Install / test

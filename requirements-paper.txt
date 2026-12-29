@@ -1,0 +1,20 @@
+# Optional dependencies for reproducing the paper frontend only.
+# The core package needs only numpy/scipy/pillow.
+#
+# BEFORE INSTALLING: check provenance and licences yourself.
+# - LightGlue: Apache-2.0, pinned to the commit used for the paper.
+# - SuperPoint implementation/weights (inside LightGlue):
+#   restrictive licence, academic / non-profit non-commercial
+#   research only. Do not use commercially, do not redistribute
+#   the weights or caches generated from them.
+# - torch: install the build for your platform from pytorch.org
+#   (the paper used torch 2.15.0+cpu / torchvision 0.29.2+cpu,
+#   Python 3.12, NumPy 2.5.4, SciPy 1.17.1).
+#
+# Weights are NOT installed by this file. Obtain them yourself
+# from the official LightGlue release (see REPRODUCING.md) and
+# place them in ~/.cache/torch/hub/checkpoints/; the adapter
+# verifies their SHA-256 against the recorded hashes and never
+# downloads anything.
+lightglue @ git+https://github.com/cvg/LightGlue.git@5a650c444718caffc2669dc0094cde908f42dd73
+opencv-python-headless==5.1.0.95

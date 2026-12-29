@@ -90,3 +90,35 @@ def stagnation_diagnostic(jac, r, c=2.0, atol=1e-6):
         "D": d,
         "D_over_atol": d / atol,
     }
+
+
+def huber_b_single_no_curvature(n_uv_rows):
+    """Loss-B single-row no-curvature callable (paper, supplement).
+
+    Residual rows are ``[r_uv (n_uv_rows), r_z]`` with ``f_scale=2``.
+    Reprojection rows use the separated threshold 8 px, depth rows
+    the common threshold 2 (normalised units); ``rho'' = 0``
+    everywhere.  This is objective/gradient-equivalent to the
+    16-replicated-row native representation of loss B.
+    """
+    def loss(z):
+        z = np.asarray(z, dtype=float)
+        rho = np.empty((3, z.size))
+        sq = np.sqrt(z)
+        uv = np.zeros(z.size, dtype=bool)
+        uv[:n_uv_rows] = True
+        m = uv & (z <= 16.0)          # |r_uv| <= 8 px
+        rho[0, m] = z[m]
+        rho[1, m] = 1.0
+        m = uv & (z > 16.0)
+        rho[0, m] = 8.0 * sq[m] - 16.0
+        rho[1, m] = 4.0 / sq[m]
+        m = (~uv) & (z <= 1.0)
+        rho[0, m] = z[m]
+        rho[1, m] = 1.0
+        m = (~uv) & (z > 1.0)
+        rho[0, m] = 2.0 * sq[m] - 1.0
+        rho[1, m] = z[m] ** -0.5
+        rho[2] = 0.0
+        return rho
+    return loss

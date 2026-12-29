@@ -9,3 +9,7 @@ dist/
 !.env.example
 data/
 *.tgz
+cache/
+*.pth
+results-paper.csv
+results-paper.csv.summary.json

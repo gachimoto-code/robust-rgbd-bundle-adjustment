@@ -1,0 +1,135 @@
+# Reproducing the paper
+
+This document describes how to reproduce the paper's
+45-sequence evaluation (geometric-mean ATE −35.8% on 34 sequences,
+−15.6% on 11 further sequences, objective recovery ≥ 70% on all
+45) including the frontend that produced the correspondences.
+
+## What is and is not in this repository
+
+The paper frontend is **SuperPoint + LightGlue** (offline,
+stride-5 keyframes). LightGlue is Apache-2.0, but the SuperPoint
+implementation and weights are under a restrictive licence
+(academic / non-profit, non-commercial research). Therefore this
+repository contains **no SuperPoint code, no weights, and no
+correspondence caches generated from them**. Instead it contains:
+
+- the exact frozen frontend configuration
+  (`PaperFrontendConfig`: SuperPoint `max_num_keypoints=2048`,
+  lags 1/2/3/5, loop candidates every 3rd keyframe at lag ≥ 15
+  with ≥ 80 mutual-NN matches, top 5; pair kept with ≥ 30 matches
+  and ≥ 30 PnP RANSAC inliers at 2 px; tracks of length ≥ 3);
+- an adapter (`SuperPointLightGlueAdapter`) over **your own**
+  torch + LightGlue installation that verifies the weight files
+  **you** obtained against the recorded SHA-256 hashes and never
+  downloads anything;
+- all downstream code: track building, VO initial poses, local BA
+  (window 15, step 5, separated Huber 8 px / 2), global BA
+  (≤ 4000 tracks, budget `max_nfev=130`, losses A/B ×
+  native / no-curvature / IRLS), ATE, recovery scores, aggregation;
+- the 45-sequence registry (`paper_series.PAPER45`: 34 + 11, with
+  the intrinsics recorded in the original configs);
+- a track-cache format (`.npz`: `obs` = [track, kf, u, v, z],
+  `stats` JSON) so you can cache your own generated tracks
+  locally. **Do not redistribute such caches** — they are
+  generated from a restrictively licensed model.
+
+The classical Harris frontend in `frontend.py`/`pipeline.py` is a
+separate, weight-free demo pipeline. It is **not** the paper
+frontend and will not reproduce the paper's ATE values.
+
+## Safety / licence check before installing anything
+
+External code and weights are involved. Before installing or
+running them, check for yourself:
+
+- **Provenance**: LightGlue from `github.com/cvg/LightGlue`,
+  pinned at commit `5a650c444718caffc2669dc0094cde908f42dd73`
+  (the commit used for the paper); weights from its official
+  `v0.1_arxiv` release (URLs and SHA-256 below).
+- **Licence**: LightGlue Apache-2.0; SuperPoint restrictive
+  (non-commercial research). If your use is commercial, stop —
+  this reproduction path is not licensed for you.
+- **Execution / network / files**: installing runs setup code
+  from those projects; the adapter itself performs no network
+  access and reads only the dataset, the weight files, and the
+  optional local cache directory.
+
+## Steps
+
+1. **Environment** (paper: Python 3.12, NumPy 2.5.4, SciPy 1.17.1,
+   torch 2.15.0+cpu):
+
+   ```bash
+   pip install -e .
+   pip install torch torchvision   # build for your platform
+   pip install -r requirements-paper.txt
+   ```
+
+2. **Weights** — obtain them yourself from the official release
+   and place them in `~/.cache/torch/hub/checkpoints/`:
+
+   | file | source | bytes | SHA-256 |
+   |---|---|---:|---|
+   | `superpoint_v1.pth` | github.com/cvg/LightGlue/releases/download/v0.1_arxiv/superpoint_v1.pth | 5,206,086 | `52b6708629640ca883673b5d5c097c4ddad37d8048b33f09c8ca0d69db12c40e` |
+   | `superpoint_lightglue_v0-1_arxiv.pth` | github.com/cvg/LightGlue/releases/download/v0.1_arxiv/superpoint_lightglue.pth | 47,500,279 | `6ff7040d0a497fc6639337946d7538dae07428c18f77a067a0b5a960e7cc551a` |
+
+   The adapter verifies both hashes before use and reports
+   `matches_recorded` per file.
+
+3. **Datasets** — download from the official distributions and
+   lay out sequence directories under one root, using the
+   directory names in `paper_series.PAPER45`:
+   TUM RGB-D (cvg.cit.tum.de), Bonn RGB-D Dynamic
+   (ipb.uni-bonn.de), ICL-NUIM, ETH3D SLAM (eth3d.net; keep each
+   sequence's `calibration.txt`), OpenLORIS-Scene. Each sequence
+   is TUM format (`rgb.txt`, `depth.txt`, `groundtruth.txt`,
+   `rgb/`, `depth/`; depth scale 5000). Bonn ground truth is
+   corrected with the dataset's published transform
+   (`bonn_gt_transform`, on for Bonn entries in the registry).
+
+4. **Run**:
+
+   ```bash
+   python examples/reproduce_paper.py \
+       --data-root data \
+       --weights-dir ~/.cache/torch/hub/checkpoints \
+       --cache-dir cache/paper45 \
+       --out results-paper.csv
+   ```
+
+   `--only fr1desk,desk_3` runs a subset. Progress is printed as
+   done/total with elapsed time and an ETA from measured
+   throughput. Output: per-series × condition CSV (ATE, objective
+   A/B, nfev, status, optimality) plus
+   `results-paper.csv.summary.json` with per-group geometric-mean
+   ATE, native→no-curvature change (%), and objective-recovery
+   ≥ 0.7 counts.
+
+## Expected agreement and known deviations
+
+- The confirmation 11 (ETH3D/Bonn/OpenLORIS) used exactly this
+  unified procedure in the paper, so agreement should be close
+  (solver/BLAS nondeterminism aside).
+- The development 34 originally used **mixed VO initialisation**
+  (different VO variants per subgroup; the paper states this as a
+  limitation) before the same local-BA common start. This package
+  uses the unified VO initialisation for all 45, so development
+  numbers may differ from the paper in detail while the
+  native-vs-no-curvature contrast (identical correspondences,
+  initialisation, budget) is preserved.
+- `icl_lr_kt2` intrinsics keep `fy = -480.0` exactly as recorded
+  in the original config.
+- This is the 45-sequence denominator of the paper. Any later
+  all-sequence re-measurement is a different denominator; do not
+  mix the two.
+
+## Verification status
+
+The adapter protocol, track building, cache IO, six global
+conditions, recovery and aggregation are covered by
+`tests/test_paper_frontend.py` with a synthetic fake adapter
+(no weights needed). The real SuperPoint–LightGlue path has
+**not** been executed in the environment where this code was
+prepared (no torch/OpenCV/weights there, by design); first run
+on your machine is the verification of that path.

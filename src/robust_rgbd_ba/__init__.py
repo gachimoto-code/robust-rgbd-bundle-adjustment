@@ -8,10 +8,30 @@ from .loss import (
     huber_objective,
     stagnation_diagnostic,
 )
+from .paper_frontend import (
+    PaperFrontendConfig,
+    SuperPointLightGlueAdapter,
+    build_tracks,
+    load_track_cache,
+    save_track_cache,
+    verify_weights,
+)
+from .paper_pipeline import aggregate, recovery, run_paper_series
+from .paper_series import PAPER45
 from .pipeline import build_problem, run_sequence
 
 __all__ = [
     "INTRINSICS_PRESETS",
+    "PAPER45",
+    "PaperFrontendConfig",
+    "SuperPointLightGlueAdapter",
+    "aggregate",
+    "build_tracks",
+    "load_track_cache",
+    "recovery",
+    "run_paper_series",
+    "save_track_cache",
+    "verify_weights",
     "RGBDBundleAdjustment",
     "RGBDDataset",
     "ate",
