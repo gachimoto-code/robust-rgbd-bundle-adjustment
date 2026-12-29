@@ -39,6 +39,13 @@ This package provides:
   native TRF–LSMR, no-curvature TRF–LSMR, exact-solver, dogbox,
   tightened LSMR tolerances, soft-L1, and an independent IRLS
   implementation. Raw output of the paper run is in `results/`.
+- An end-to-end pipeline — dataset loading (TUM format: TUM RGB-D,
+  Bonn RGB-D Dynamic, ICL-NUIM), a classical feature frontend
+  (Harris corners, gradient-histogram descriptors, mutual matching),
+  initial poses from 3D-3D RANSAC + reprojection refinement, track
+  building, bundle adjustment, and ATE evaluation after SE(3)
+  alignment — so a sequence can be run from raw files to ATE with
+  no learned model weights.
 
 ## Results (paper)
 
@@ -79,13 +86,47 @@ poses, landmarks, result = ba.solve(poses_init, landmarks_init,
                                     loss="no_curvature")  # or "huber"
 ```
 
+## End to end: dataset to ATE
+
+Download a TUM RGB-D sequence, e.g. freiburg1_desk:
+
+```bash
+curl -O https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_desk.tgz
+tar xzf rgbd_dataset_freiburg1_desk.tgz
+pip install -e .
+robust-rgbd-ba rgbd_dataset_freiburg1_desk --preset freiburg1
+# or: python examples/run_sequence.py rgbd_dataset_freiburg1_desk --preset freiburg1
+```
+
+This prints a JSON summary: keyframes/landmarks/observations, ATE
+of the initial poses, and ATE + Huber objective after BA with native
+Huber and with no-curvature Huber, under identical correspondences,
+initialisation and budget (`f_scale=2`, `max_nfev=130`, keyframe
+stride 5). Intrinsics presets: `freiburg1`, `freiburg2`,
+`freiburg3`, `bonn` (add `--bonn-gt-transform` for Bonn ground
+truth), `icl-nuim`; or pass `--fx/--fy/--cx/--cy`. The same pipeline
+is available in Python:
+
+```python
+from robust_rgbd_ba import RGBDDataset, run_sequence
+
+ds = RGBDDataset("rgbd_dataset_freiburg1_desk", intrinsics="freiburg1")
+summary = run_sequence(ds, stride=5)   # losses=("huber", "no_curvature")
+print(summary["init"], summary["results"])
+```
+
 ## Scope
 
-This repository contains the bundle-adjustment core and the
-synthetic reproduction. It does **not** contain the feature
-detection/matching frontend or correspondence caches used to build
-the paper's BA problems, and it contains no third-party model
-weights. Supply your own correspondences as observation arrays.
+The included frontend is classical (Harris + gradient histograms)
+and exists so the pipeline runs without learned weights. It is
+**not** the frontend used for the paper's numbers — those
+correspondences came from a learned matcher — so absolute ATE from
+this pipeline will differ from (and generally be worse than) the
+paper's. The native-vs-no-curvature comparison remains controlled:
+identical correspondences, initialisation and budget, only the
+curvature correction toggled. No third-party model weights are
+included. You can also supply your own correspondences as
+observation arrays to `RGBDBundleAdjustment` directly.
 
 ## Install / test
 
@@ -95,7 +136,7 @@ python -m pytest tests/
 python examples/synthetic_posegraph.py
 ```
 
-Requires NumPy and SciPy only.
+Requires NumPy, SciPy and Pillow only.
 
 ## Citation
 

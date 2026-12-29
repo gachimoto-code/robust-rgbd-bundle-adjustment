@@ -8,8 +8,11 @@ version = "0.1.0"
 description = "Avoiding optimization stagnation in robust RGB-D bundle adjustment: no-curvature Huber with TRF-LSMR"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy"]
+dependencies = ["numpy", "scipy", "pillow"]
 authors = [{ name = "Satoshi Fujimoto" }]
+
+[project.scripts]
+robust-rgbd-ba = "robust_rgbd_ba.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
