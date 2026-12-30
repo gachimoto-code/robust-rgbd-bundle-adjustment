@@ -1,14 +1,17 @@
 """Sequence registries: TUM/Bonn/ICL-NUIM all ground-truth series.
 
-The standard denominator of this package is all 81 ground-truth
-sequences of TUM RGB-D (47), Bonn RGB-D Dynamic (26) and ICL-NUIM
+The standard denominator of this package is 80 ground-truth
+sequences of TUM RGB-D (47), Bonn RGB-D Dynamic (25) and ICL-NUIM
 (8): ``TUM_ALL`` / ``BONN_ALL`` / ``ICL_ALL``, combined as
 ``ALL_SERIES``.  The TUM validation sequences, whose ground truth
 is withheld by the benchmark, are not included.  Bonn includes
-its 24 dynamic plus 2 static sequences; the official
-``bonn_static`` archive is known to lack 906 depth files, which
-the loader treats as absent depth rather than dropping the
-sequence.  ICL-NUIM is living-room ``lr kt0``--``kt3`` plus
+its 24 dynamic sequences plus ``bonn_static_close_far``; the
+official ``bonn_static`` archive lacks 906 depth files and its
+initialization ATE (1.7147 m) is an order of magnitude larger
+than that of the other sequences, so ``bonn_static`` is excluded
+from the standard denominator (it remains selectable explicitly
+via ``--only bonn_static``).  All sequences, including
+``icl_lr_kt2``, use keyframe stride 5.  ICL-NUIM is living-room ``lr kt0``--``kt3`` plus
 office ``of kt0``--``kt3`` (TUM-format PNGs, depth scale 5000,
 official ``fy = -480.0``).
 
@@ -46,8 +49,8 @@ _DATASET_BY_SOURCE.update({
 })
 
 # ---------------------------------------------------------------------
-# All ground-truth sequences of TUM RGB-D (47), Bonn RGB-D Dynamic
-# (26) and ICL-NUIM (8), 81 in total.  Canonical names are the
+# Ground-truth sequences of TUM RGB-D (47), Bonn RGB-D Dynamic
+# (25) and ICL-NUIM (8), 80 in total.  Canonical names are the
 # fr1_desk style used by --only.
 # ---------------------------------------------------------------------
 
@@ -132,13 +135,23 @@ _BONN_ALL_NAMES = [
     "removing_nonobstructing_box", "removing_nonobstructing_box2",
     "removing_obstructing_box",
     "synchronous", "synchronous2",
-    "static", "static_close_far",
+    "static_close_far",
 ]
 
+# Excluded from the standard denominator (906 missing depth files
+# in the official archive); still selectable via --only.
+_BONN_EXCLUDED_NAMES = ["static"]
+
 BONN_ALL = [
-    _s(f"bonn_{name}", "bonn26", f"rgbd_bonn_{name}", _BONN,
+    _s(f"bonn_{name}", "bonn25", f"rgbd_bonn_{name}", _BONN,
        _BONN_SRC, True, dataset="bonn")
     for name in _BONN_ALL_NAMES
+]
+
+BONN_EXCLUDED = [
+    _s(f"bonn_{name}", "bonn_excluded", f"rgbd_bonn_{name}", _BONN,
+       _BONN_SRC, True, dataset="bonn")
+    for name in _BONN_EXCLUDED_NAMES
 ]
 
 ICL_ALL = [
@@ -180,6 +193,9 @@ def select_entries(set_name="all", only=None):
     else:
         wanted = list(only)
     by_name = {entry["name"]: entry for entry in entries}
+    # Excluded sequences stay reachable by explicit name only.
+    for entry in BONN_EXCLUDED:
+        by_name.setdefault(entry["name"], entry)
     selected, unknown = [], []
     for name in wanted:
         entry = by_name.get(name)

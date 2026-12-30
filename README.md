@@ -51,37 +51,44 @@ This package provides:
   inlier gating), VO initial poses, local BA, the six global-BA
   conditions (losses A/B × native / no-curvature / IRLS, budget
   130), sequence registries for every ground-truth sequence of
-  TUM RGB-D, Bonn RGB-D Dynamic and ICL-NUIM (47 + 26 + 8 = 81),
+  TUM RGB-D, Bonn RGB-D Dynamic and ICL-NUIM (47 + 25 + 8 = 80;
+  `bonn_static` excluded, see below),
   recovery scores and aggregation.
   SuperPoint weights are restrictively licensed, so none are
   bundled: you obtain them from the official LightGlue release
   and the adapter verifies their SHA-256. See
   [REPRODUCING.md](REPRODUCING.md).
 
-## Results (all 81 sequences)
+## Results (80 sequences)
 
-The full evaluation has been run internally on **all 81
+The full evaluation has been run internally on **80
 ground-truth sequences** of TUM RGB-D (47), Bonn RGB-D Dynamic
-(26) and ICL-NUIM (8) — 486/486 conditions (6 per sequence:
+(25) and ICL-NUIM (8) — 480/480 conditions (6 per sequence:
 losses A/B × native / no-curvature / IRLS), no failures, budget
 130, exact Jacobian, with all other conditions identical and
-only the curvature correction toggled. Geometric-mean ATE (m):
+only the curvature correction toggled. `bonn_static` is
+excluded because the official archive lacks 906 of its depth
+files and its initialization ATE (1.7147 m) is an order of
+magnitude larger than that of the other sequences; including
+it, the reductions below are 10.72% (A) and 9.90% (B). All
+sequences, including `icl_lr_kt2`, use keyframe stride 5.
+Geometric-mean ATE (m):
 
 | sequences | loss | native | no-curvature | IRLS | change | lower ATE |
 |---|---|---:|---:|---:|---:|---:|
-| all 81 | A | 0.05239 | 0.04678 | 0.04667 | −10.72% | 52/81 |
-| all 81 | B | 0.05260 | 0.04739 | 0.04738 | −9.90% | 53/81 |
+| all 80 | A | 0.05041 | 0.04474 | 0.04464 | −11.23% | 51/80 |
+| all 80 | B | 0.05060 | 0.04524 | 0.04523 | −10.60% | 52/80 |
 | TUM 47 | A | 0.06362 | 0.05707 | 0.05713 | −10.30% | 27/47 |
-| Bonn 26 | A | 0.05880 | 0.05749 | 0.05694 | −2.23% | 17/26 |
-| ICL-NUIM 8 | A | 0.01150 | 0.00744 | 0.00744 | −35.32% | 8/8 |
+| Bonn 25 | A | 0.05138 | 0.05019 | 0.04970 | −2.31% | 16/25 |
+| ICL-NUIM 8 | A | 0.01209 | 0.00748 | 0.00749 | −38.11% | 8/8 |
 
-Objective recovery ≥ 0.7 on 81/81 sequences for loss A and
-80/80 for loss B (one sequence is excluded from the loss-B
+Objective recovery ≥ 0.7 on 80/80 sequences for loss A and
+79/79 for loss B (one sequence is excluded from the loss-B
 denominator because its native objective was already at or
 below the IRLS objective, so the recovery ratio is undefined
 there). Per-sequence values and run notes are in
-[results/all81-2026-12-29.md](results/all81-2026-12-29.md) and
-[results/all81-2026-12-29-summary.csv](results/all81-2026-12-29-summary.csv).
+[results/all80-2026-12-30.md](results/all80-2026-12-30.md) and
+[results/all80-2026-12-30-summary.csv](results/all80-2026-12-30-summary.csv).
 Reproducing the run with this package requires your own
 datasets and licensed SuperPoint weights; see
 [REPRODUCING.md](REPRODUCING.md). A single linear-region
@@ -158,12 +165,13 @@ Two frontends, kept distinct:
 - **Paper** (SuperPoint–LightGlue adapter, `paper_frontend.py` /
   `paper_pipeline.py`): the paper's procedure, run on all
   ground-truth sequences of TUM RGB-D (47), Bonn RGB-D Dynamic
-  (26, dynamic 24 + static 2) and ICL-NUIM (8) — 81 in total,
+  (25, dynamic 24 + `bonn_static_close_far`) and ICL-NUIM (8) —
+  80 in total,
   the standard denominator of this code — given your own
   licensed weights and datasets: `--set tum|bonn|icl|all` in
   `examples/reproduce_paper.py` (default `--set all`). See
   [REPRODUCING.md](REPRODUCING.md) for acquisition,
-  licence/safety checks, commands, and the all-81 results.
+  licence/safety checks, commands, and the 80-sequence results.
 
 No third-party model weights or generated correspondence caches
 are included. You can also supply your own correspondences as

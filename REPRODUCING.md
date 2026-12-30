@@ -2,18 +2,22 @@
 
 This document describes how to run the paper's procedure —
 including the frontend that produced the correspondences — on
-**all 81 ground-truth sequences** of TUM RGB-D (47), Bonn RGB-D
-Dynamic (26) and ICL-NUIM (8), which is the standard denominator
-of this code. This evaluation has been run internally on all
-81 sequences (486/486 conditions, no failures); the aggregate
+**80 ground-truth sequences** of TUM RGB-D (47), Bonn RGB-D
+Dynamic (25) and ICL-NUIM (8), which is the standard denominator
+of this code. This evaluation has been run internally on the
+80 sequences (480/480 conditions, no failures); the aggregate
 and per-sequence results are in
-[results/all81-2026-12-29.md](results/all81-2026-12-29.md) and
-[results/all81-2026-12-29-summary.csv](results/all81-2026-12-29-summary.csv).
-Geometric-mean ATE over all 81 sequences went from 0.05239 m
-(native) to 0.04678 m (no-curvature) for loss A (−10.72%,
-IRLS 0.04667 m, lower ATE on 52/81 sequences) and from
-0.05260 m to 0.04739 m for loss B (−9.90%, IRLS 0.04738 m,
-lower ATE on 53/81 sequences).
+[results/all80-2026-12-30.md](results/all80-2026-12-30.md) and
+[results/all80-2026-12-30-summary.csv](results/all80-2026-12-30-summary.csv).
+Geometric-mean ATE over the 80 sequences went from 0.05041 m
+(native) to 0.04474 m (no-curvature) for loss A (−11.23%,
+IRLS 0.04464 m, lower ATE on 51/80 sequences) and from
+0.05060 m to 0.04524 m for loss B (−10.60%, IRLS 0.04523 m,
+lower ATE on 52/80 sequences). `bonn_static` is excluded
+because the official archive lacks 906 of its depth files and
+its initialization ATE (1.7147 m) is an order of magnitude
+larger than that of the other sequences; including it, the
+reductions are 10.72% (A) and 9.90% (B).
 
 ## What is and is not in this repository
 
@@ -38,7 +42,7 @@ correspondence caches generated from them**. Instead it contains:
   (≤ 4000 tracks, budget `max_nfev=130`, losses A/B ×
   native / no-curvature / IRLS), ATE, recovery scores, aggregation;
 - sequence registries (`paper_series`): `TUM_ALL` (47),
-  `BONN_ALL` (26) and `ICL_ALL` (8), 81 in total (`ALL_SERIES`),
+  `BONN_ALL` (25) and `ICL_ALL` (8), 80 in total (`ALL_SERIES`),
   with the intrinsics recorded in the original configs;
 - a track-cache format (`.npz`: `obs` = [track, kf, u, v, z],
   `stats` JSON) so you can cache your own generated tracks
@@ -100,9 +104,9 @@ running them, check for yourself:
    Bonn ground truth is corrected with the dataset's published
    transform (`bonn_gt_transform`, on for Bonn entries).
    ICL-NUIM intrinsics use the official `fy = -480.0`. The
-   official `bonn_static` archive lacks 906 depth files; the
-   loader treats those frames as absent depth and keeps the
-   sequence in the denominator. TUM validation sequences have no
+   official `bonn_static` archive lacks 906 depth files, so
+   `bonn_static` is excluded from the standard denominator; it
+   remains selectable explicitly via `--only bonn_static`. TUM validation sequences have no
    public ground truth and are not in `TUM_ALL`.
 
 4. **Run**:
@@ -111,12 +115,12 @@ running them, check for yourself:
    python examples/reproduce_paper.py \
        --data-root data \
        --weights-dir ~/.cache/torch/hub/checkpoints \
-       --cache-dir cache/all81 \
+       --cache-dir cache/all80 \
        --out results-all.csv
    ```
 
-   `--set` selects the denominator: `all` (default, 81), `tum`
-   (47), `bonn` (26) or `icl` (8); `--list` prints the selected
+   `--set` selects the denominator: `all` (default, 80), `tum`
+   (47), `bonn` (25) or `icl` (8); `--list` prints the selected
    registry without needing data or weights, and
    `--only fr1_desk,bonn_static,icl_of_kt3` runs a subset by
    canonical series name. Progress is printed as done/total with
@@ -125,23 +129,22 @@ running them, check for yourself:
    optimality) plus `results-all.csv.summary.json` with
    per-group geometric-mean ATE, native→no-curvature change (%),
    and objective-recovery ≥ 0.7 counts. For `--set all` the
-   summary carries the per-dataset groups (`tum47`, `bonn26`,
-   `icl8`), an overall `all81` group, and a `_set` record of the
+   summary carries the per-dataset groups (`tum47`, `bonn25`,
+   `icl8`), an overall `all80` group, and a `_set` record of the
    selected/completed denominator.
 
 ## Expected agreement and notes
 
-- Denominator: the standard denominator of this code is all 81
-  ground-truth sequences (`tum`/`bonn`/`icl`/`all` = 47/26/8/81).
+- Denominator: the standard denominator of this code is 80
+  ground-truth sequences (`tum`/`bonn`/`icl`/`all` = 47/25/8/80).
   Report results on that denominator.
 - ICL-NUIM intrinsics keep the official `fy = -480.0`.
-- In the internal all-81 run, `icl_lr_kt2` used an existing
-  track graph equivalent to keyframe stride 10, while the other
-  seven ICL-NUIM sequences used stride 5.
-- The official `bonn_static` archive lacks some depth files
-  (see step 3 above); the sequence stays in the denominator.
-- Objective recovery ≥ 0.7 held on 81/81 sequences for loss A
-  and 80/80 for loss B; the loss-B denominator excludes one
+- All sequences, including `icl_lr_kt2`, use keyframe stride 5.
+- The official `bonn_static` archive lacks 906 depth files
+  (see step 3 above); the sequence is excluded from the
+  standard denominator.
+- Objective recovery ≥ 0.7 held on 80/80 sequences for loss A
+  and 79/79 for loss B; the loss-B denominator excludes one
   sequence whose native objective was already at or below the
   IRLS objective, where the recovery ratio is undefined.
 
@@ -160,12 +163,12 @@ NumPy 2.5.5, SciPy 1.18.1) for one sequence, `fr1_desk`
 failures). Both weight files matched the recorded SHA-256
 hashes.
 
-The full 81-sequence evaluation (486/486 conditions, no
-failures) was run internally on 29 December 2026, split across
+The full 80-sequence evaluation (480/480 conditions, no
+failures) was run internally on 29--30 December 2026, split across
 a GMKtec EVO-X2 (SciPy 1.17.1) and an Apple MacBook Air M5
 (SciPy 1.18.1); note the SciPy version difference between the
 two machines. Aggregate and per-sequence results are in
-[results/all81-2026-12-29.md](results/all81-2026-12-29.md) and
-[results/all81-2026-12-29-summary.csv](results/all81-2026-12-29-summary.csv).
+[results/all80-2026-12-30.md](results/all80-2026-12-30.md) and
+[results/all80-2026-12-30-summary.csv](results/all80-2026-12-30-summary.csv).
 Reproducing it with this package requires your own datasets
 and licensed weights, as described above.

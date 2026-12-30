@@ -12,12 +12,15 @@ Examples:
         --only fr1_desk --out results-all.csv
     python examples/reproduce_paper.py --data-root data \
         --weights-dir ~/.cache/torch/hub/checkpoints \
-        --cache-dir cache/all81 --out results-all.csv
+        --cache-dir cache/all80 --out results-all.csv
     python examples/reproduce_paper.py --list
     python examples/reproduce_paper.py --set tum --list
 
-``--set`` selects the denominator: ``all`` (default, 81 =
-47 + 26 + 8), ``tum`` (47), ``bonn`` (26) or ``icl`` (8).
+``--set`` selects the denominator: ``all`` (default, 80 =
+47 + 25 + 8), ``tum`` (47), ``bonn`` (25) or ``icl`` (8).
+``bonn_static`` is excluded from the standard denominator
+(906 missing depth files in the official archive) but remains
+selectable via ``--only bonn_static``.
 ``--only`` takes canonical series names (e.g.
 ``fr1_desk,bonn_static,icl_of_kt3``).
 
@@ -137,9 +140,9 @@ def main():
                             **{k: rec.get(k) for k in fieldnames[3:]}})
     summary = aggregate(rows)
     if args.set == "all" and rows:
-        # Overall 81-series denominator alongside per-dataset groups.
-        summary["all81"] = aggregate(
-            [{**row, "group": "all81"} for row in rows])["all81"]
+        # Overall 80-series denominator alongside per-dataset groups.
+        summary["all80"] = aggregate(
+            [{**row, "group": "all80"} for row in rows])["all80"]
     summary["_set"] = {"set": args.set, "n_selected": len(entries),
                         "n_completed": len(rows)}
     print(json.dumps(summary, indent=2))

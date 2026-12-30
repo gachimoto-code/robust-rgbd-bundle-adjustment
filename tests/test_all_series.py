@@ -1,4 +1,4 @@
-"""All-series registry tests (TUM 47 + Bonn 26 + ICL-NUIM 8 = 81)."""
+"""All-series registry tests (TUM 47 + Bonn 25 + ICL-NUIM 8 = 80)."""
 import subprocess
 import sys
 from pathlib import Path
@@ -25,11 +25,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_registry_counts_and_no_duplicates():
     assert len(TUM_ALL) == 47
-    assert len(BONN_ALL) == 26
+    assert len(BONN_ALL) == 25
     assert len(ICL_ALL) == 8
-    assert len(ALL_SERIES) == 81
+    assert len(ALL_SERIES) == 80
     assert {k: len(v) for k, v in SERIES_SETS.items()} == {
-        "tum": 47, "bonn": 26, "icl": 8, "all": 81}
+        "tum": 47, "bonn": 25, "icl": 8, "all": 80}
     for entries in (TUM_ALL, BONN_ALL, ICL_ALL, ALL_SERIES):
         names = [e["name"] for e in entries]
         dirs = [e["directory"] for e in entries]
@@ -40,8 +40,8 @@ def test_registry_counts_and_no_duplicates():
     assert sum(e["name"].startswith("fr2_") for e in TUM_ALL) == 18
     assert sum(e["name"].startswith("fr3_") for e in TUM_ALL) == 20
     # Bonn static pair included; ICL living/office kt0-3.
-    assert {"bonn_static", "bonn_static_close_far"} <= {
-        e["name"] for e in BONN_ALL}
+    assert "bonn_static_close_far" in {e["name"] for e in BONN_ALL}
+    assert "bonn_static" not in {e["name"] for e in BONN_ALL}
     assert {e["name"] for e in ICL_ALL} == {
         f"icl_{scene}_kt{i}" for scene in ("lr", "of")
         for i in range(4)}
@@ -69,7 +69,7 @@ def test_intrinsics_and_loader_flags():
 
 
 def test_select_entries_canonical_names_and_unknown():
-    # Default set is all 81.
+    # Default set is all 80.
     assert [e["name"] for e in select_entries()] == [
         e["name"] for e in ALL_SERIES]
     assert [e["name"] for e in select_entries(
@@ -93,12 +93,12 @@ def test_cli_list_selection():
         [sys.executable, "examples/reproduce_paper.py",
          "--set", "all", "--list"],
         cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    assert "set=all n=81" in out
+    assert "set=all n=80" in out
     assert "bonn_static\trgbd_bonn_static" in out
     out = subprocess.run(
         [sys.executable, "examples/reproduce_paper.py", "--list"],
         cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    assert "set=all n=81" in out
+    assert "set=all n=80" in out
 
 
 def test_aggregate_groups_for_all_set():
@@ -109,10 +109,10 @@ def test_aggregate_groups_for_all_set():
                 ("A_irls", 0.05, 10.0), ("B_native", 0.10, 100.0),
                 ("B_nocurv", 0.05, 10.0), ("B_irls", 0.05, 10.0)]}
     rows = [{"group": g, "series": g, "conditions": cond}
-            for g in ("tum47", "bonn26", "icl8")]
+            for g in ("tum47", "bonn25", "icl8")]
     summary = aggregate(rows)
     assert {g: summary[g]["n_series"] for g in summary} == {
-        "tum47": 1, "bonn26": 1, "icl8": 1}
+        "tum47": 1, "bonn25": 1, "icl8": 1}
 
 
 def test_missing_depth_file_is_absent_depth(tmp_path=None):
