@@ -87,8 +87,8 @@ Objective recovery ≥ 0.7 on 80/80 sequences for loss A and
 denominator because its native objective was already at or
 below the IRLS objective, so the recovery ratio is undefined
 there). Per-sequence values and run notes are in
-[results/all80-2026-12-30.md](results/all80-2026-12-30.md) and
-[results/all80-2026-12-30-summary.csv](results/all80-2026-12-30-summary.csv).
+[results/all80-2026-12-31.md](results/all80-2026-12-31.md) and
+[results/all80-2026-12-31-summary.csv](results/all80-2026-12-31-summary.csv).
 Reproducing the run with this package requires your own
 datasets and licensed SuperPoint weights; see
 [REPRODUCING.md](REPRODUCING.md). A single linear-region

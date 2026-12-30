@@ -7,8 +7,8 @@ Dynamic (25) and ICL-NUIM (8), which is the standard denominator
 of this code. This evaluation has been run internally on the
 80 sequences (480/480 conditions, no failures); the aggregate
 and per-sequence results are in
-[results/all80-2026-12-30.md](results/all80-2026-12-30.md) and
-[results/all80-2026-12-30-summary.csv](results/all80-2026-12-30-summary.csv).
+[results/all80-2026-12-31.md](results/all80-2026-12-31.md) and
+[results/all80-2026-12-31-summary.csv](results/all80-2026-12-31-summary.csv).
 Geometric-mean ATE over the 80 sequences went from 0.05041 m
 (native) to 0.04474 m (no-curvature) for loss A (−11.23%,
 IRLS 0.04464 m, lower ATE on 51/80 sequences) and from
@@ -168,7 +168,7 @@ failures) was run internally on 29--30 December 2026, split across
 a GMKtec EVO-X2 (SciPy 1.17.1) and an Apple MacBook Air M5
 (SciPy 1.18.1); note the SciPy version difference between the
 two machines. Aggregate and per-sequence results are in
-[results/all80-2026-12-30.md](results/all80-2026-12-30.md) and
-[results/all80-2026-12-30-summary.csv](results/all80-2026-12-30-summary.csv).
+[results/all80-2026-12-31.md](results/all80-2026-12-31.md) and
+[results/all80-2026-12-31-summary.csv](results/all80-2026-12-31-summary.csv).
 Reproducing it with this package requires your own datasets
 and licensed weights, as described above.
