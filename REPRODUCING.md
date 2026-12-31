@@ -12,12 +12,12 @@ and per-sequence results are in
 Geometric-mean ATE over the 80 sequences went from 0.05041 m
 (native) to 0.04474 m (no-curvature) for loss A (−11.23%,
 IRLS 0.04464 m, lower ATE on 51/80 sequences) and from
-0.05060 m to 0.04524 m for loss B (−10.60%, IRLS 0.04523 m,
-lower ATE on 52/80 sequences). `bonn_static` is excluded
-because the official archive lacks 906 of its depth files and
-its initialization ATE (1.7147 m) is an order of magnitude
-larger than that of the other sequences; including it, the
-reductions are 10.72% (A) and 9.90% (B).
+0.05060 m to 0.04523 m for loss B (−10.60%, IRLS 0.04523 m,
+lower ATE on 53/80 sequences). `bonn_static` is excluded
+because the official archive lacks 906 of its depth files, so
+its observations are incomplete (initialization ATE 1.7147 m);
+including it, measured under the same conditions on the same
+machine, the reductions are 11.10% (A) and 10.48% (B).
 
 ## What is and is not in this repository
 

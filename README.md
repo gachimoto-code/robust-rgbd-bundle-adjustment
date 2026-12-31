@@ -1,7 +1,7 @@
 # Robust RGB-D Bundle Adjustment
 
-**Avoiding optimization stagnation in robust RGB-D bundle adjustment:
-no-curvature Huber with TRF–LSMR.**
+**How Huber curvature scaling can stall LSMR-based RGB-D bundle
+adjustment.**
 
 Curvature correction on, optimization stalls; curvature correction
 off, the stall disappears and trajectory accuracy improves overall.
@@ -32,8 +32,9 @@ This package provides:
   depth residuals, exact Jacobian, first pose fixed) solved with
   SciPy TRF–LSMR, with native Huber or no-curvature Huber.
 - `stagnation_diagnostic` — clamped-residual count, transformed
-  residual inflation, and `D / atol`; values `<= 1` predict LSMR
-  early termination before iterating.
+  residual inflation, and `D / atol`; values `<= 1` flag
+  susceptibility to LSMR early termination (a diagnostic, not a
+  sufficient condition for termination).
 - `examples/synthetic_posegraph.py` — a minimal 1-D pose-graph
   reproduction (200 poses, Huber `c = 2`, budget 130) comparing
   native TRF–LSMR, no-curvature TRF–LSMR, exact-solver, dogbox,
@@ -68,18 +69,19 @@ losses A/B × native / no-curvature / IRLS), no failures, budget
 130, exact Jacobian, with all other conditions identical and
 only the curvature correction toggled. `bonn_static` is
 excluded because the official archive lacks 906 of its depth
-files and its initialization ATE (1.7147 m) is an order of
-magnitude larger than that of the other sequences; including
-it, the reductions below are 10.72% (A) and 9.90% (B). All
+files, so its observations are incomplete (initialization ATE
+1.7147 m); including it, measured under the same conditions on
+the same machine, the reductions below are 11.10% (A) and
+10.48% (B). All
 sequences, including `icl_lr_kt2`, use keyframe stride 5.
 Geometric-mean ATE (m):
 
 | sequences | loss | native | no-curvature | IRLS | change | lower ATE |
 |---|---|---:|---:|---:|---:|---:|
 | all 80 | A | 0.05041 | 0.04474 | 0.04464 | −11.23% | 51/80 |
-| all 80 | B | 0.05060 | 0.04524 | 0.04523 | −10.60% | 52/80 |
+| all 80 | B | 0.05060 | 0.04523 | 0.04523 | −10.60% | 53/80 |
 | TUM 47 | A | 0.06362 | 0.05707 | 0.05713 | −10.30% | 27/47 |
-| Bonn 25 | A | 0.05138 | 0.05019 | 0.04970 | −2.31% | 16/25 |
+| Bonn 25 | A | 0.05138 | 0.05020 | 0.04970 | −2.31% | 16/25 |
 | ICL-NUIM 8 | A | 0.01209 | 0.00748 | 0.00749 | −38.11% | 8/8 |
 
 Objective recovery ≥ 0.7 on 80/80 sequences for loss A and
@@ -195,8 +197,10 @@ datasets are not included and remain under their own licences.
 
 ## Citation
 
-Satoshi Fujimoto, *Avoiding Optimization Stagnation in Robust RGB-D
-Bundle Adjustment: No-Curvature Huber with TRF–LSMR*, preprint,
+Satoshi Fujimoto, *How Huber Curvature Scaling Can Stall
+LSMR-Based RGB-D Bundle Adjustment* (preprint versions 1–2 were
+titled *Avoiding Optimization Stagnation in Robust RGB-D Bundle
+Adjustment*), preprint,
 Zenodo. Concept DOI:
 [10.5281/zenodo.25417351](https://doi.org/10.5281/zenodo.25417351)
 (Version 2.0, 29 December 2026:
