@@ -140,8 +140,8 @@
   fr2_flowerbouquet、fr3_structure_texture_far/near等）。
   目的関数比最大はA 1.469、B 1.874。
 - 比較: g2o GM ATE A 0.04564/B 0.04636 m、Ceres A 0.04578/B 0.04579 m、
-  no-curvature A 0.04474/B 0.04524 m。中央値ではGTSAMも回復水準に
-  達するが、失敗系列が平均を押し上げる。原稿には失敗件数を含めて
+  no-curvature A 0.04474/B 0.04523 m。中央値ではGTSAMも回復水準に
+  達する。報告する幾何平均には初期軌跡が更新されなかった系列も含まれ、数値的失敗の根本原因は未確定である。原稿には失敗件数を含めて
   記載し、主張には使わない。
 - 生データ: `results/paper1-gtsam80-mac2-2026-12-31-raw/`、
   集計CSV/JSON同名、集計スクリプト
