@@ -148,6 +148,46 @@ running them, check for yourself:
   sequence whose native objective was already at or below the
   IRLS objective, where the recovery ratio is undefined.
 
+## Sparse direct solver (additional comparison, not in the paper)
+
+`solve_sparse_direct` (`src/robust_rgbd_ba/sparse_direct.py`)
+solves the same residual model with a different procedure:
+first-derivative Huber weights `w = rho'(z)`, weighted
+Gauss–Newton normal equations, landmark elimination through the
+Schur complement, a sparse direct solve of the reduced pose
+system (`scipy.sparse.linalg`), and Levenberg–Marquardt damping.
+Rotation increments are re-centred every iteration and the first
+pose is fixed. Losses A/B and the budget counting (objective
+evaluations, nominal 130) match the SciPy conditions. Run it on a
+synthetic problem with no dataset or weights:
+
+```bash
+python examples/sparse_direct.py
+```
+
+or on your own problem via
+`solve_sparse_direct(ba, poses_init, landmarks_init, loss="A")`.
+
+Measured on the same 80 sequences, graphs and initialisation
+(160 conditions, budget 130), the median wall time was 16.3 s per
+sequence for both losses — fast per iteration, against medians of
+36.5 s (g2o), 43.7 s (Ceres) and 54.2 s (GTSAM) in the
+dedicated-solver comparison. Geometric-mean ATE was 0.04803 m
+(loss A) and 0.04854 m (loss B), slightly worse than the
+dedicated solvers; all 160 conditions exhausted the
+130-evaluation budget without stopping on a convergence test.
+The objective ratio against the no-curvature SciPy endpoint had
+median 1.0004 for both losses (maximum 1.075 for A, 1.186 for
+B). These are measured values under differing conditions
+(iteration definitions, stopping rules, linear solvers,
+parallelism), not an efficiency ranking. Per-sequence values are
+in
+[results/sparse-direct80-2026-12-31-summary.csv](results/sparse-direct80-2026-12-31-summary.csv).
+The 80-sequence measurement was run with a compiled
+implementation of the same formulation; this Python implementation
+follows the same formulation and budget counting, so per-sequence
+values should agree closely but wall times will differ.
+
 ## Verification status
 
 The adapter protocol, track building, cache IO, six global

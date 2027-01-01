@@ -26,6 +26,7 @@ from .paper_series import (
     select_entries,
 )
 from .pipeline import build_problem, run_sequence
+from .sparse_direct import solve_sparse_direct
 
 __all__ = [
     "ALL_SERIES",
@@ -52,6 +53,7 @@ __all__ = [
     "huber_objective",
     "run_sequence",
     "select_entries",
+    "solve_sparse_direct",
     "stagnation_diagnostic",
     "umeyama_se3",
 ]

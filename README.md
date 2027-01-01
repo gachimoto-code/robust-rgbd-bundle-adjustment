@@ -126,6 +126,49 @@ poses, landmarks, result = ba.solve(poses_init, landmarks_init,
                                     loss="no_curvature")  # or "huber"
 ```
 
+### Sparse direct solver (additional comparison)
+
+The same problem can also be solved with a sparse direct
+procedure instead of SciPy TRF–LSMR: first-derivative Huber
+weights `w = rho'(z)`, weighted Gauss–Newton normal equations,
+landmark elimination through the Schur complement, a sparse direct
+solve of the reduced pose system, and Levenberg–Marquardt damping
+(`src/robust_rgbd_ba/sparse_direct.py`, NumPy/SciPy only). The
+budget is counted in objective evaluations, as in the SciPy
+conditions.
+
+```python
+from robust_rgbd_ba import solve_sparse_direct
+
+poses, landmarks, info = solve_sparse_direct(
+    ba, poses_init, landmarks_init, loss="A", max_nfev=130
+)  # loss="B": reprojection threshold 8 px, depth threshold 2
+print(info["objective"], info["nfev"], info["termination"])
+```
+
+A self-contained synthetic run (no dataset or weights needed):
+
+```bash
+python examples/sparse_direct.py
+```
+
+This solver is an additional comparison condition and is not
+reported in the paper. On the same 80 sequences, graphs,
+initialisation and nominal budget of 130 objective evaluations
+(loss A/B, 160 conditions), it measured a median wall time of
+16.3 s per sequence for both losses — fast per iteration, against
+36.5 s (g2o), 43.7 s (Ceres) and 54.2 s (GTSAM) medians measured
+for the dedicated-solver comparison. Its geometric-mean ATE was
+0.04803 m (loss A) and 0.04854 m (loss B), slightly worse than the
+dedicated solvers, and all 160 conditions exhausted the
+130-evaluation budget without stopping on a convergence test, so
+the speed comes with a terminal-quality cost under this budget.
+These are measured values under differing conditions (iteration
+definitions, stopping rules, linear solvers, parallelism), not an
+efficiency ranking. Per-sequence values are in
+[results/sparse-direct80-2026-12-31-summary.csv](results/sparse-direct80-2026-12-31-summary.csv);
+see [REPRODUCING.md](REPRODUCING.md).
+
 ## End to end: dataset to ATE
 
 Download a TUM RGB-D sequence, e.g. freiburg1_desk:
