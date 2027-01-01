@@ -9,7 +9,7 @@ authors:
     affiliation: "Knowledge Communication Co., Ltd."
 preferred-citation:
   type: article
-  title: "Avoiding Optimization Stagnation in Robust RGB-D Bundle Adjustment: No-Curvature Huber with TRF-LSMR"
+  title: "How Huber Curvature Scaling Can Stall LSMR-Based RGB-D Bundle Adjustment"
   authors:
     - family-names: Fujimoto
       given-names: Satoshi

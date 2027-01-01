@@ -29,7 +29,9 @@ This package provides:
   correction where `rho'' <= 0`, noting in its source that applying
   it "slows down the convergence of the algorithm significantly".
 - `RGBDBundleAdjustment` — RGB-D bundle adjustment (reprojection +
-  depth residuals, exact Jacobian, first pose fixed) solved with
+  depth residuals, analytic Jacobian with the SO(3) right Jacobian
+  for rotation increments and zero derivative with respect to raw
+  depth in the depth-clip region, first pose fixed) solved with
   SciPy TRF–LSMR, with native Huber or no-curvature Huber.
 - `stagnation_diagnostic` — clamped-residual count, transformed
   residual inflation, and `D / atol`; values `<= 1` flag
@@ -66,7 +68,7 @@ The full evaluation has been run internally on **80
 ground-truth sequences** of TUM RGB-D (47), Bonn RGB-D Dynamic
 (25) and ICL-NUIM (8) — 480/480 conditions (6 per sequence:
 losses A/B × native / no-curvature / IRLS), no failures, budget
-130, exact Jacobian, with all other conditions identical and
+130, with all other conditions identical and
 only the curvature correction toggled. `bonn_static` is
 excluded because the official archive lacks 906 of its depth
 files, so its observations are incomplete (initialization ATE
@@ -82,7 +84,7 @@ Geometric-mean ATE (m):
 | all 80 | B | 0.05060 | 0.04523 | 0.04523 | −10.60% | 53/80 |
 | TUM 47 | A | 0.06362 | 0.05707 | 0.05713 | −10.30% | 27/47 |
 | Bonn 25 | A | 0.05138 | 0.05020 | 0.04970 | −2.31% | 16/25 |
-| ICL-NUIM 8 | A | 0.01209 | 0.00748 | 0.00749 | −38.11% | 8/8 |
+| ICL-NUIM 8 | A | 0.01209 | 0.00748 | 0.00749 | −38.12% | 8/8 |
 
 Objective recovery ≥ 0.7 on 80/80 sequences for loss A and
 79/79 for loss B (one sequence is excluded from the loss-B
@@ -198,11 +200,6 @@ datasets are not included and remain under their own licences.
 ## Citation
 
 Satoshi Fujimoto, *How Huber Curvature Scaling Can Stall
-LSMR-Based RGB-D Bundle Adjustment* (preprint versions 1–2 were
-titled *Avoiding Optimization Stagnation in Robust RGB-D Bundle
-Adjustment*), preprint,
-Zenodo. Concept DOI:
-[10.5281/zenodo.25417351](https://doi.org/10.5281/zenodo.25417351)
-(Version 2.0, 29 December 2026:
-[10.5281/zenodo.25733812](https://doi.org/10.5281/zenodo.25733812)).
+LSMR-Based RGB-D Bundle Adjustment*, preprint, Zenodo. Concept DOI:
+[10.5281/zenodo.25417351](https://doi.org/10.5281/zenodo.25417351).
 See `CITATION.cff`.
